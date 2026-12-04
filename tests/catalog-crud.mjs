@@ -1,0 +1,33 @@
+import assert from 'node:assert/strict';
+const base=process.env.BASE;
+async function call(path,status,method='GET',body,token){
+ const r=await fetch(base+path,{method,headers:{'Content-Type':'application/json',...(token?{Authorization:`Bearer ${token}`}:{})},body:body===undefined?undefined:JSON.stringify(body)});
+ const data=await r.json().catch(()=>null); assert.equal(r.status,status,`${method} ${path}: ${JSON.stringify(data)}`); return data;
+}
+const sign=async email=>(await call('/api/auth/login',200,'POST',{email,password:'foodle123'})).token;
+const [staff,admin,foreign,owner]=await Promise.all(['staff@foodle.test','admin@foodle.test','admin@rezeki.test','owner@foodle.test'].map(sign));
+const menuPath='/api/menu?table='+encodeURIComponent(process.env.TABLE_TOKEN);
+const guest=await call(menuPath,200); const branch=guest.branch.id;
+const api=`/api/catalog?branch=${branch}`;
+await call(api,401); await call(api,403,'GET',undefined,foreign); await call(api,403,'GET',undefined,owner);
+const list=await call(api,200,'GET',undefined,staff);
+for(const name of ['Beverages','Roti Canai','Desserts & Kuih']) assert.ok(guest.categories.some(c=>c.name===name),name);
+const categoryId=list.categories.find(c=>c.name==='Roti Canai').id;
+const input={branchId:branch,categoryId,name:'QA Roti',priceSen:350,description:'Test item',imageKey:'roti-canai',isAvailable:true};
+await call('/api/catalog/products',400,'POST',{...input,priceSen:-1},staff);
+await call('/api/catalog/products',400,'POST',{...input,imageKey:'https://example.com/x'},staff);
+const {id}=await call('/api/catalog/products',201,'POST',input,staff);
+const item=`/api/catalog/products/${id}`;
+await call('/api/catalog/products',409,'POST',input,admin);
+assert.equal((await call(menuPath,200)).products.find(p=>p.id===id)?.imageKey,'roti-canai');
+await call(item,403,'PATCH',{priceSen:400},foreign);
+await call(item,200,'PATCH',{priceSen:400},admin);
+assert.equal((await call(api,200,'GET',undefined,staff)).products.find(p=>p.id===id).price_sen,400);
+await call(item,200,'DELETE',undefined,staff);
+assert.ok(!(await call(menuPath,200)).products.some(p=>p.id===id));
+await call(item,200,'PATCH',{archived:false},admin);
+await call(item,200,'DELETE',undefined,admin);
+const second=await call('/api/catalog/products',201,'POST',{...input,name:'QA Admin Roti'},admin);
+await call(`/api/catalog/products/${second.id}`,200,'PATCH',{description:'Updated by staff'},staff);
+await call(`/api/catalog/products/${second.id}`,200,'DELETE',undefined,admin);
+console.log('Catalog CRUD passed: guest menu, staff/admin writes, archive, restore, and role/branch restrictions.');

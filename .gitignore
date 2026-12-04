@@ -1,0 +1,23 @@
+# Local dependencies and databases
+/node_modules/
+/data/
+/data-guided/
+
+# Local tool state and generated OCR dependencies
+/.netlify/
+/.vercel/
+/supabase/.temp/
+/public/ocr/vendor/
+__pycache__/
+
+# Local settings, credentials, backups and uploads
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.pfx
+*.log
+*.zip
+*.sqlite*
+*.db

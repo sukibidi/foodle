@@ -1,0 +1,31 @@
+{
+  "name": "foodle",
+  "version": "1.0.0",
+  "description": "Foodle cafe management system (IMS552)",
+  "main": "index.js",
+  "scripts": {
+    "start": "node server.js",
+    "seed": "node db/seed.mjs",
+    "test": "node tests/e2e.test.mjs",
+    "build": "node build.mjs",
+    "dev": "node build.mjs --watch",
+    "setup:ocr": "node db/setup-ocr.mjs",
+    "demo:history": "node db/fill-history.mjs"
+  },
+  "keywords": [],
+  "type": "module",
+  "dependencies": {
+    "@electric-sql/pglite": "^0.5.16",
+    "chart.js": "^4.6.1",
+    "express": "^5.3.0",
+    "pdfjs-dist": "^6.5.438",
+    "qrcode": "^1.5.4",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "tesseract.js": "^7.0.0",
+    "three": "^0.187.0"
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.2"
+  }
+}

@@ -1,0 +1,542 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Foodle user manual</title>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<meta name="description" content="How to run Foodle, print table QR cards, take orders, bill a table and top up stock.">
+<style>
+  :root {
+    --paper:#fff7ee; --panel:#fff; --ink:#38221e; --soft:#6b4d45;
+    --line:#ecd5c7; --berry:#a14646; --coral:#da6556; --apricot:#eb895b;
+    --gold:#fdb773; --focus:#813636; --measure:70ch;
+    --serif:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;
+    --sans:-apple-system,"Segoe UI",system-ui,Roboto,sans-serif;
+    --mono:ui-monospace,"Cascadia Mono",Consolas,monospace;
+  }
+  *,*::before,*::after { box-sizing:border-box; }
+  body { margin:0; background:var(--paper); color:var(--ink);
+    font:16px/1.65 var(--sans); -webkit-font-smoothing:antialiased; }
+  a { color:var(--berry); text-underline-offset:2px; }
+  a:hover { color:var(--focus); }
+  :focus-visible { outline:2px solid var(--focus); outline-offset:2px; border-radius:4px; }
+  .top { display:flex; align-items:center; gap:16px; flex-wrap:wrap;
+    padding:16px clamp(16px,4vw,40px); border-bottom:1px solid var(--line); background:var(--panel); }
+  .mark { font-family:var(--serif); font-size:20px; font-weight:700; color:var(--ink); text-decoration:none; }
+  .mark b { color:var(--berry); }
+  .top nav { margin-left:auto; display:flex; gap:4px; flex-wrap:wrap; }
+  .top nav a { font-size:14px; color:var(--soft); text-decoration:none; padding:7px 10px; border-radius:7px; }
+  .top nav a:hover { background:#fdeee0; color:var(--berry); }
+  .wrap { display:grid; grid-template-columns:260px minmax(0,1fr); gap:clamp(24px,4vw,56px);
+    max-width:1180px; margin:0 auto; padding:clamp(22px,4vw,48px) clamp(16px,4vw,40px) 80px; align-items:start; }
+  @media (max-width:760px) { .wrap { grid-template-columns:1fr; gap:18px; } .toc { position:static; order:-1; } main { max-width:100%; } }
+  .toc { position:sticky; top:18px; border:1px solid var(--line); background:var(--panel);
+    border-radius:12px; padding:16px; }
+  .toc .kicker { font-family:var(--mono); font-size:10.5px; letter-spacing:.14em;
+    text-transform:uppercase; color:var(--soft); margin:0 0 10px; }
+  .toc a { display:block; font-size:13.5px; text-decoration:none; color:var(--soft); padding:4px 0; }
+  .toc a.lvl3 { padding-left:14px; font-size:12.5px; opacity:.85; }
+  .toc a:hover { color:var(--berry); }
+  main { max-width:var(--measure); min-width:0; overflow-wrap:break-word; }
+  h1 { font-family:var(--serif); font-size:clamp(1.9rem,3.6vw,2.6rem); line-height:1.15;
+    letter-spacing:-.015em; margin:0 0 18px; }
+  h2 { font-family:var(--serif); font-size:clamp(1.2rem,2.1vw,1.55rem); line-height:1.2;
+    margin:40px 0 12px; padding-top:18px; border-top:1px solid var(--line); }
+  h3 { font-family:var(--sans); font-size:15px; letter-spacing:.01em; margin:26px 0 8px; }
+  p { margin:0 0 12px; }
+  ul,ol { margin:0 0 14px; padding-left:22px; }
+  li { margin:5px 0; }
+  code { font-family:var(--mono); font-size:.88em; background:#fdeee0;
+    border:1px solid var(--line); border-radius:4px; padding:1px 4px; }
+  hr { border:0; border-top:1px solid var(--line); margin:32px 0; }
+  .tw { overflow-x:auto; margin:0 0 18px; }
+  table { border-collapse:collapse; width:100%; font-size:14px; background:var(--panel); }
+  th,td { text-align:left; padding:8px 10px; border-bottom:1px solid var(--line); vertical-align:top; }
+  th { font-size:11px; letter-spacing:.08em; text-transform:uppercase; color:var(--soft);
+    background:#fdf2e6; font-weight:600; }
+  tbody tr:last-child td { border-bottom:0; }
+  footer { border-top:1px solid var(--line); padding:22px clamp(16px,4vw,40px) 40px;
+    font-size:13px; color:var(--soft); display:flex; gap:8px 20px; flex-wrap:wrap; }
+  footer a { color:var(--soft); }
+  @media print {
+    .top,.toc,footer { display:none; }
+    body { background:#fff; font-size:11pt; }
+    .wrap { display:block; padding:0; max-width:none; }
+    main { max-width:none; }
+    h2 { page-break-after:avoid; }
+    table,.tw { page-break-inside:avoid; }
+    a { color:var(--ink); text-decoration:none; }
+    @page { margin:16mm; }
+  }
+</style>
+<link rel="stylesheet" href="/pos-public.css">
+</head>
+<body>
+<header class="top">
+  <a class="mark" href="/">Foodle</a>
+  <nav aria-label="Sections">
+    <a href="/">Landing page</a>
+    <a href="/order">Guest menu</a>
+    <a href="/staff">Staff</a>
+    <a href="/admin">Cafe admin</a>
+    <a href="/policy">Terms and privacy</a>
+  </nav>
+</header>
+<div class="wrap">
+  <nav class="toc" aria-label="Contents">
+    <p class="kicker">Contents</p>
+<a class="lvl2" href="#1-quick-start">1. Quick start</a>
+<a class="lvl2" href="#2-first-run">2. First run</a>
+<a class="lvl3" href="#demo-accounts">Demo accounts</a>
+<a class="lvl2" href="#3-roles-and-entry-points">3. Roles and entry points</a>
+<a class="lvl3" href="#the-public-page">The public page</a>
+<a class="lvl2" href="#4-task-place-a-guest-order">4. Task: place a guest order</a>
+<a class="lvl2" href="#5-task-move-an-order-through-the-kitchen">5. Task: move an order through the kitchen</a>
+<a class="lvl2" href="#6-task-make-a-bill-for-a-table">6. Task: make a bill for a table</a>
+<a class="lvl2" href="#7-task-take-a-payment">7. Task: take a payment</a>
+<a class="lvl2" href="#8-task-open-and-close-the-cash-drawer">8. Task: open and close the cash drawer</a>
+<a class="lvl2" href="#9-table-qr-cards-and-printing">9. Table QR cards and printing</a>
+<a class="lvl3" href="#task-create-a-table-and-its-code">Task: create a table and its code</a>
+<a class="lvl3" href="#task-print-the-card-sheet">Task: print the card sheet</a>
+<a class="lvl3" href="#task-check-a-card-works">Task: check a card works</a>
+<a class="lvl3" href="#where-the-code-points">Where the code points</a>
+<a class="lvl2" href="#10-stock">10. Stock</a>
+<a class="lvl3" href="#task-top-up-stock-after-a-delivery">Task: top up stock after a delivery</a>
+<a class="lvl3" href="#task-correct-a-count">Task: correct a count</a>
+<a class="lvl3" href="#task-record-waste">Task: record waste</a>
+<a class="lvl3" href="#reading-the-stock-page">Reading the stock page</a>
+<a class="lvl2" href="#11-task-edit-the-menu">11. Task: edit the menu</a>
+<a class="lvl3" href="#find-an-item-in-a-long-menu">Find an item in a long menu</a>
+<a class="lvl3" href="#picture-view">Picture view</a>
+<a class="lvl3" href="#archive-or-restore-an-item">Archive or restore an item</a>
+<a class="lvl3" href="#photos">Photos</a>
+<a class="lvl3" href="#import-a-menu-from-a-pdf">Import a menu from a PDF</a>
+<a class="lvl2" href="#12-task-add-a-staff-account">12. Task: add a staff account</a>
+<a class="lvl2" href="#13-task-read-the-reports">13. Task: read the reports</a>
+<a class="lvl3" href="#the-charts">The charts</a>
+<a class="lvl2" href="#14-platform-owner">14. Platform owner</a>
+<a class="lvl2" href="#15-present-on-several-devices">15. Present on several devices</a>
+<a class="lvl2" href="#16-troubleshooting">16. Troubleshooting</a>
+<a class="lvl2" href="#17-glossary">17. Glossary</a>
+<a class="lvl2" href="#18-money-and-charges">18. Money and charges</a>
+<a class="lvl2" href="#19-what-is-not-included">19. What is not included</a>
+  </nav>
+  <main>
+<h1 id="top">Foodle user manual</h1>
+<p>Foodle is a cafe system for QR table ordering, a kitchen board, bills and stock. This manual covers the build that runs from <code>Start Foodle.bat</code> on port 4182.</p>
+<p>Status: coursework demo. It is not deployed to the public internet. Read the last section before you plan a real service.</p>
+<h2 id="1-quick-start">1. Quick start</h2>
+<p>Use this if Foodle is already installed on the laptop.</p>
+<div class="tw"><table>
+<thead><tr><th>Step</th><th>Do this</th><th>What you should see</th></tr></thead><tbody>
+<tr><td>1</td><td>Double click <code>Start Foodle.bat</code> in the <code>Foodle</code> folder</td><td>A black window opens, then a browser tab</td></tr>
+<tr><td>2</td><td>Leave the black window open</td><td>Closing it stops the server</td></tr>
+<tr><td>3</td><td>Open <code>http://127.0.0.1:4182/landing</code></td><td>The public page with sign in and business registration</td></tr>
+<tr><td>4</td><td>Open <code>http://127.0.0.1:4182/order</code></td><td>The guest ordering page</td></tr>
+<tr><td>5</td><td>Open <code>http://127.0.0.1:4182/staff</code> and <code>http://127.0.0.1:4182/admin</code></td><td>Two separate sign in forms</td></tr>
+</tbody></table></div>
+<p>If the page does not open, read section 16.</p>
+<h2 id="2-first-run">2. First run</h2>
+<p>Do this once on a new laptop.</p>
+<ol>
+<li>Install Node.js version 22 or newer.</li>
+<li>Open the <code>Foodle</code> folder.</li>
+<li>Double click <code>Start Foodle.bat</code>.</li>
+<li>Wait while the window installs the packages. This can take a minute.</li>
+<li>Wait while the window creates the demo database. This happens only once.</li>
+<li>The browser opens the landing page by itself. Keep the window open.</li>
+</ol>
+<p>The launcher sets the port to 4182 and keeps demo data in the <code>data-guided</code> folder. It does not reuse data from older builds.</p>
+<h3 id="demo-accounts">Demo accounts</h3>
+<p>The demo database has these accounts. All use the password <code>foodle123</code>. The data is synthetic.</p>
+<div class="tw"><table>
+<thead><tr><th>Email</th><th>Role</th><th>Branch</th></tr></thead><tbody>
+<tr><td><code>staff@foodle.test</code></td><td>Staff</td><td>Shah Alam</td></tr>
+<tr><td><code>staff2@foodle.test</code></td><td>Staff</td><td>Puncak Perdana</td></tr>
+<tr><td><code>admin@foodle.test</code></td><td>Cafe admin</td><td>Both branches</td></tr>
+<tr><td><code>owner@foodle.test</code></td><td>Platform owner</td><td>No branch</td></tr>
+<tr><td><code>admin@rezeki.test</code></td><td>Cafe admin of another cafe</td><td>Rezeki only</td></tr>
+</tbody></table></div>
+<p>The <code>/staff</code> and <code>/admin</code> sign in forms also have a demo button. Press <strong>Continue as demo staff</strong> or <strong>Continue as demo admin</strong> to skip the form.</p>
+<h2 id="3-roles-and-entry-points">3. Roles and entry points</h2>
+<div class="tw"><table>
+<thead><tr><th>Role</th><th>Entry page</th><th>Signs in</th><th>Can do</th><th>Cannot do</th></tr></thead><tbody>
+<tr><td>Guest</td><td><code>/order</code> or <code>/order?table=TOKEN</code></td><td>No</td><td>See the menu, order, track the order, request the bill</td><td>See staff screens or other tables</td></tr>
+<tr><td>Staff</td><td><code>/staff</code></td><td>Yes</td><td>Kitchen board, table list, table QR cards, unpaid bills, cash drawer, menu items, stock</td><td>Change staff accounts or platform tenants</td></tr>
+<tr><td>Cafe admin</td><td><code>/admin</code></td><td>Yes</td><td>Reports, menu editor, staff accounts, stock through the menu</td><td>Use the platform tenant list</td></tr>
+<tr><td>Platform owner</td><td><code>/platform</code></td><td>Yes</td><td>List cafes and switch a cafe on or off</td><td>See cafe money, orders or bills</td></tr>
+</tbody></table></div>
+<p>Staff and admin sign in on the same laptop at the same time. Each entry page keeps its own session, so one does not sign out the other. All of them read the same database.</p>
+<h3 id="moving-around-the-screens">Moving around the screens</h3>
+<p>Staff and admin share one layout, so learning one teaches you the other. A menu runs down the left side in four groups:</p>
+<div class="tw"><table>
+<thead><tr><th>Group</th><th>What is in it</th></tr></thead><tbody>
+<tr><td>Workspace</td><td>The four entry pages: POS Order, Staff terminal, Cafe admin, Platform owner. These change page.</td></tr>
+<tr><td>Service</td><td>Live Orders, Table List, Table QR, Unpaid Bills, Cash Drawer. Staff only. These change what is shown on the staff page.</td></tr>
+<tr><td>Back office</td><td>Menu Items and Stock. Staff and admin both reach the menu here.</td></tr>
+<tr><td>Reference</td><td>User manual, Terms and privacy, Prototype notes.</td></tr>
+</tbody></table></div>
+<p>The item you are on is marked in colour. The branch picker, your name and <strong>Sign out</strong> sit at the bottom of the same menu.</p>
+<p>On a phone the menu folds into a <strong>Menu</strong> button at the top left. Press it to open the list, press it again to close. The list also closes by itself after you pick something.</p>
+<h3 id="the-public-page">The public page</h3>
+<p><code>/landing</code> is the front door. It has a sign in form, a <strong>Register business</strong> tab and links to the terms and privacy policy. A new business owner uses <strong>Register business</strong> to create a cafe, a first branch and an admin account. That account then adds staff, tables and menu items.</p>
+<p>Guests never need an account.</p>
+<h2 id="4-task-place-a-guest-order">4. Task: place a guest order</h2>
+<ol>
+<li>Open <code>/order</code>.</li>
+<li>Type the table code in <strong>Table code</strong>. Or press <strong>Open sample table</strong> to fill it for you.</li>
+<li>Press <strong>Open table</strong>.</li>
+<li>Read the branch name and table number at the top. Check they are right.</li>
+<li>Use the search box or the category buttons to find an item.</li>
+<li>Press <strong>Add</strong> on an item.</li>
+<li>Choose any required options. Add a kitchen note if you need one. Press <strong>Add to cart</strong>.</li>
+<li>Press <strong>Place order</strong>.</li>
+<li>The tracker opens. It shows the order number, the total and the four steps.</li>
+<li>Leave the tracker open. It updates by itself when staff move the ticket.</li>
+</ol>
+<p>To ask for the bill, press <strong>Request bill</strong> in the tracker. This only tells staff you are ready. It does not mark anything as paid.</p>
+<p>A table can send more than one order in the same visit. All of them go into one bill.</p>
+<h2 id="5-task-move-an-order-through-the-kitchen">5. Task: move an order through the kitchen</h2>
+<ol>
+<li>Open <code>/staff</code>.</li>
+<li>Sign in, or press <strong>Continue as demo staff</strong>.</li>
+<li>Choose the branch if the picker appears. Use the same branch as the guest.</li>
+<li>Open <strong>Live Orders</strong> in the left menu if it is not already open.</li>
+<li>Find the ticket in the <strong>Incoming</strong> lane.</li>
+<li>Press <strong>Start preparing</strong>.</li>
+<li>Press <strong>Mark ready</strong> when the food is ready to carry.</li>
+<li>Press <strong>Mark served</strong> when the food is on the table.</li>
+</ol>
+<p>Press <strong>Refresh orders</strong> to load new tickets. The board does not update by itself.</p>
+<p>The four lanes are Incoming, Preparing, Ready to serve and Served. A ticket moves one step at a time. You cannot skip a step.</p>
+<h2 id="6-task-make-a-bill-for-a-table">6. Task: make a bill for a table</h2>
+<ol>
+<li>Open <code>/staff</code>.</li>
+<li>Press <strong>Table List</strong> in the left menu.</li>
+<li>Find the table card. It shows the number of orders and the open amount.</li>
+<li>Press <strong>Generate bill</strong>.</li>
+<li>Read the bill window. It lists subtotal, service charge, SST, rounding and total.</li>
+<li>Press <strong>Close</strong>.</li>
+</ol>
+<p>The bill covers the whole open table session, not one order. If a bill already exists, the same bill is shown again and no second bill is made.</p>
+<p>A table with no orders cannot be billed. You will see a message instead.</p>
+<h2 id="7-task-take-a-payment">7. Task: take a payment</h2>
+<ol>
+<li>Open <code>/staff</code>.</li>
+<li>Press <strong>Unpaid Bills</strong> in the left menu.</li>
+<li>Find the bill in the unpaid table.</li>
+<li>Press <strong>Take payment</strong>.</li>
+<li>Choose <strong>Cash</strong> or <strong>QR (DuitNow)</strong> in <strong>Method</strong>.</li>
+<li>For cash, type the amount the customer handed over in <strong>Amount tendered (RM)</strong>.</li>
+<li>Press <strong>Confirm payment</strong>.</li>
+</ol>
+<p>The bill moves to <strong>Settled today</strong>. The time is recorded next to it.</p>
+<p>Only a person confirms a payment. Foodle does not check a bank or a wallet. If staff confirm money that did not arrive, the bill still shows as settled.</p>
+<p>For QR payment, take the money on your own phone or bank app first, then confirm it here. The demo has no card gateway.</p>
+<h2 id="8-task-open-and-close-the-cash-drawer">8. Task: open and close the cash drawer</h2>
+<ol>
+<li>Open <code>/staff</code>.</li>
+<li>Press <strong>Cash Drawer</strong> in the left menu.</li>
+<li>Type the opening float in <strong>Opening float (RM)</strong>.</li>
+<li>Press <strong>Open shift</strong>.</li>
+<li>Read the three figures: opening float, cash receipts and expected in drawer.</li>
+<li>To record a pay in or pay out, choose <strong>Pay in</strong> or <strong>Pay out</strong>, type the amount and a reason, then press <strong>Record</strong>.</li>
+<li>At the end of service, count the cash in the drawer.</li>
+<li>Type the count in <strong>Counted cash (RM)</strong>.</li>
+<li>Press <strong>Close shift</strong>.</li>
+</ol>
+<p>The window then says if the drawer is balanced, over or short, and by how much.</p>
+<p>A shift must be open before you can record a pay in or pay out. Expected cash counts cash only.</p>
+<h2 id="9-table-qr-cards-and-printing">9. Table QR cards and printing</h2>
+<p>Every table needs its own card. The card carries a QR code that opens <code>/order?table=TOKEN</code> for that table.</p>
+<h3 id="task-create-a-table-and-its-code">Task: create a table and its code</h3>
+<ol>
+<li>Open <code>/staff</code>.</li>
+<li>Press <strong>Table QR</strong> in the left menu.</li>
+<li>Look at the card sheet on the left. It shows one card for each table.</li>
+<li>Type the table name in <strong>Table name</strong> on the right. The form suggests the next number, for example <code>T06</code>.</li>
+<li>Press <strong>Create table and code</strong>.</li>
+<li>The new card appears on the sheet at once.</li>
+</ol>
+<p>A table name must be unique in its branch. If the name is taken you will see a message.</p>
+<p>Deleting a table is not part of this demo. A printed card keeps working during a service.</p>
+<h3 id="task-print-the-card-sheet">Task: print the card sheet</h3>
+<ol>
+<li>Open <code>/staff</code>.</li>
+<li>Press <strong>Table QR</strong> in the left menu.</li>
+<li>Press <strong>Print sheet</strong>.</li>
+<li>Choose your printer, or choose <strong>Save as PDF</strong> to keep a file.</li>
+<li>Cut the cards apart.</li>
+<li>Tape one card to each table, at about eye level for a seated guest.</li>
+</ol>
+<p>Print only the cards you need. The sheet has one card for every table in the branch.</p>
+<h3 id="task-check-a-card-works">Task: check a card works</h3>
+<ol>
+<li>Open the phone camera.</li>
+<li>Point it at the card on the table.</li>
+<li>Open the link it offers.</li>
+<li>Check the branch name and table number at the top of the page.</li>
+</ol>
+<p>If the page says the table QR code is not valid, the card is old or the table is switched off. Make a new card.</p>
+<h3 id="where-the-code-points">Where the code points</h3>
+<p>The printed code uses the address you are using in the browser. On the normal launcher that is <code>127.0.0.1</code>, which only works on the host laptop. For a real table you must print from the private network address. See section 15.</p>
+<h2 id="10-stock">10. Stock</h2>
+<p>Stock is a count per menu item, per branch. Each change is recorded with the time and the account that made it.</p>
+<div class="tw"><table>
+<thead><tr><th>Shown value</th><th>Meaning</th></tr></thead><tbody>
+<tr><td>A number above 0</td><td>The item is counted. Each sale lowers it by one.</td></tr>
+<tr><td><code>0</code></td><td>The item is not counted. It never runs out.</td></tr>
+<tr><td><code>-1</code></td><td>The item is sold out and leaves the guest menu.</td></tr>
+</tbody></table></div>
+<h3 id="task-top-up-stock-after-a-delivery">Task: top up stock after a delivery</h3>
+<ol>
+<li>Open <code>/staff</code>.</li>
+<li>Press <strong>Stock</strong> in the left menu.</li>
+<li>Find the item row.</li>
+<li>Choose <strong>Restock</strong> in the small list.</li>
+<li>Type the number of units that arrived.</li>
+<li>Press <strong>Record</strong>.</li>
+</ol>
+<p>The count goes up by that amount. A restock must add stock, not remove it.</p>
+<p>If the item shows <code>0</code>, the first restock starts a real count. That is how you begin tracking an item.</p>
+<h3 id="task-correct-a-count">Task: correct a count</h3>
+<ol>
+<li>Open <code>/staff</code>.</li>
+<li>Press <strong>Stock</strong> in the left menu.</li>
+<li>Find the item row.</li>
+<li>Choose <strong>Adjust</strong>.</li>
+<li>Type the amount to add or take away.</li>
+<li>Press <strong>Record</strong>.</li>
+</ol>
+<p>Use <strong>Adjust</strong> when the count is wrong but nothing was lost.</p>
+<h3 id="task-record-waste">Task: record waste</h3>
+<ol>
+<li>Open <code>/staff</code>.</li>
+<li>Press <strong>Stock</strong> in the left menu.</li>
+<li>Find the item row.</li>
+<li>Choose <strong>Waste</strong>.</li>
+<li>Type the number of units thrown away.</li>
+<li>Press <strong>Record</strong>.</li>
+</ol>
+<p>Waste lowers the count. Choose <strong>Waste</strong> rather than <strong>Adjust</strong> so the reason is kept in the record.</p>
+<p>When a count reaches <code>0</code> from above, the item is treated as sold out. It also leaves the guest menu. A later restock brings it back.</p>
+<p>Stock cannot go below zero. If you try, you will see a message and nothing changes.</p>
+<h3 id="reading-the-stock-page">Reading the stock page</h3>
+<div class="tw"><table>
+<thead><tr><th>Field</th><th>Meaning</th></tr></thead><tbody>
+<tr><td>Low stock</td><td>Items at or under their alert level</td></tr>
+<tr><td>Sold out</td><td>Items showing <code>-1</code></td></tr>
+<tr><td>Not counted</td><td>Items showing <code>0</code></td></tr>
+<tr><td>On hand</td><td>The current count</td></tr>
+<tr><td>Alert at</td><td>The level that marks an item as low</td></tr>
+</tbody></table></div>
+<h2 id="11-task-edit-the-menu">11. Task: edit the menu</h2>
+<p>Staff and admins share the same editor. Staff reach it from <strong>Menu Items</strong>. Admins reach it from <strong>Products</strong>.</p>
+<ol>
+<li>Open <code>/admin</code> or <code>/staff</code>.</li>
+<li>Choose the branch. The editor only changes the branch you pick.</li>
+<li>Press <strong>Products</strong> on the admin page, or <strong>Menu Items</strong> on the staff page.</li>
+<li>Press <strong>Add menu item</strong> to make a new one, or <strong>Edit</strong> on an existing item.</li>
+<li>Fill in <strong>Name</strong>, <strong>Category</strong>, <strong>Price (RM)</strong>, <strong>Reference photo</strong> and <strong>Description</strong>.</li>
+<li>Tick <strong>Available to order</strong> if guests may buy it now.</li>
+<li>Press <strong>Save item</strong>.</li>
+</ol>
+<p>The menu updates at once. Guests see the change on their next page load.</p>
+<h3 id="find-an-item-in-a-long-menu">Find an item in a long menu</h3>
+<p>Above the table there is a filter bar.</p>
+<div class="tw"><table>
+<thead><tr><th>Control</th><th>What it does</th></tr></thead><tbody>
+<tr><td>Search box</td><td>Matches the item name, its description and its category as you type</td></tr>
+<tr><td>All categories</td><td>Shows only one category</td></tr>
+<tr><td>Sort</td><td>Name, price low to high, price high to low, or grouped by category</td></tr>
+<tr><td>List / Pictures</td><td>Switches between a table and a card for each item</td></tr>
+</tbody></table></div>
+<p>The chips under the search box count <strong>All items</strong>, <strong>Available</strong>, <strong>Sold out</strong> and <strong>Archived</strong>. Press one to filter to it. The buttons carry their own count, so you can see how many sold out items you have without clicking.</p>
+<p>Archived items stay hidden from <strong>All items</strong>, because the default list should be the menu you are actually selling. Tick <strong>Show archived in All</strong> to include them, or press the <strong>Archived</strong> chip.</p>
+<p>A line under the filter says exactly what happened, for example "Showing 3 of 19 items in Beverages". Press <strong>Clear filters</strong> to go back to everything.</p>
+<h3 id="picture-view">Picture view</h3>
+<p><strong>Pictures</strong> shows one card per item with its photo, name, category, description and price. Items with a reference photo show the photo. Items without one show their initials on a colour block, blue for drinks, pink for sweet things, brown for bread and green for hot food. This is not a missing image, it is how an item without a photo is drawn.</p>
+<p>Both views have the same <strong>Edit</strong> and <strong>Archive</strong> buttons.</p>
+<h3 id="archive-or-restore-an-item">Archive or restore an item</h3>
+<ol>
+<li>Open the menu editor.</li>
+<li>Find the item, in either view.</li>
+<li>Press <strong>Archive</strong>.</li>
+<li>Confirm the question.</li>
+</ol>
+<p>An archived item leaves the guest menu and cannot be ordered. Past bills keep their old lines, so old receipts do not change. Press <strong>Restore</strong> on the same row to bring the item back, or open the <strong>Archived</strong> chip to see everything you have archived.</p>
+<h3 id="photos">Photos</h3>
+<p>The editor offers a fixed photo library. There are five photos. Other items show an initials card, which is normal. There is no upload in this build.</p>
+<h3 id="import-a-menu-from-a-pdf">Import a menu from a PDF</h3>
+<p>If you already have the menu as a PDF, you do not need to type it out.</p>
+<ol>
+<li>Open the menu editor.</li>
+<li>Press <strong>Import from PDF</strong>.</li>
+<li>Choose the PDF file.</li>
+<li>Wait while it reads. A page of typed text takes a moment. A page that is a photograph is read letter by letter, which takes about a second. The bar shows which page it is on.</li>
+<li>Check the rows. Each row has the name, the price, a status and a percentage showing how sure the read was. Every field can be typed over.</li>
+<li>Read the Status column. <strong>Ready</strong> means the row can be imported. <strong>Already listed</strong> means a dish with that name is already on this menu, so the row is left unticked. Either tick it anyway after renaming, or leave it.</li>
+<li>Choose the category for the imported items.</li>
+<li>Untick anything you do not want. Press <strong>Select none</strong> to start over.</li>
+<li>Press <strong>Import N items</strong>.</li>
+</ol>
+<p>The items become normal menu items, and you can edit them like any other.</p>
+<p>The first scan takes longer because the browser has to load the reader. Nothing is sent anywhere: the file is read inside the browser tab.</p>
+<h2 id="12-task-add-a-staff-account">12. Task: add a staff account</h2>
+<ol>
+<li>Open <code>/admin</code>.</li>
+<li>Sign in as a cafe admin.</li>
+<li>Press <strong>Staff</strong> in the left menu.</li>
+<li>Read the account table. It shows name, email, role, branches and active state.</li>
+<li>Fill in <strong>Name</strong>, <strong>Email</strong>, <strong>Password (min 8)</strong> and <strong>Role</strong>.</li>
+<li>Tick the branches this person may use.</li>
+<li>Press <strong>Create account</strong>.</li>
+</ol>
+<p>Staff can only reach the branches you tick. A staff account cannot open <code>/admin</code> even by typing the address. The server refuses the request.</p>
+<p>Passwords are stored as hashes and are never shown again. Do not use real personal details in the demo.</p>
+<h2 id="13-task-read-the-reports">13. Task: read the reports</h2>
+<ol>
+<li>Open <code>/admin</code>.</li>
+<li>Sign in as a cafe admin.</li>
+<li>Choose the branch. Use the same branch as the staff screen.</li>
+<li>Press <strong>Reports</strong> in the left menu.</li>
+<li>Choose the period: last 7, 30 or 90 days, last 12 months, last 3 years, or a custom range.</li>
+<li>Read the summary cards.</li>
+<li>Press <strong>Refresh</strong> after a new payment.</li>
+</ol>
+<div class="tw"><table>
+<thead><tr><th>Card</th><th>Meaning</th></tr></thead><tbody>
+<tr><td>Collected (settled bills)</td><td>Money confirmed by staff in this period</td></tr>
+<tr><td>Sales (before charges)</td><td>Item totals before service charge and SST</td></tr>
+<tr><td>Service charge</td><td>The charge added to the bill</td></tr>
+<tr><td>SST collected</td><td>The tax amount added to the bill</td></tr>
+<tr><td>Cash collected</td><td>The cash part of the takings</td></tr>
+<tr><td>QR collected</td><td>The QR part of the takings</td></tr>
+<tr><td>Settled bills</td><td>How many bills were paid</td></tr>
+<tr><td>Average bill</td><td>Collected money divided by settled bills</td></tr>
+</tbody></table></div>
+<p>The page also lists payments by method and the top products. There is no profit figure. No expense or cost model has been agreed, so sales are not profit.</p>
+<h3 id="the-charts">The charts</h3>
+<p>Three charts sit under the cards.</p>
+<div class="tw"><table>
+<thead><tr><th>Chart</th><th>What it shows</th></tr></thead><tbody>
+<tr><td>Money over time</td><td>Collected against sales before charges, over the chosen period</td></tr>
+<tr><td>Cash and QR by period</td><td>The same periods, stacked so the split is visible</td></tr>
+<tr><td>Share of takings</td><td>One ring for the whole period, with the QR share in the middle</td></tr>
+</tbody></table></div>
+<p>The <strong>Group by</strong> control sets whether the bars and lines are one point per day, per month or per year. A long range is easier to read by month.</p>
+<p>Two things are worth knowing when reading them.</p>
+<p>A day with no trade appears as zero, so the line dips to the bottom rather than skipping the day. A cafe is closed some days, so a dip is normal.</p>
+<p>The day, month or year that includes today is marked with a star and drawn faded. It is not finished yet, so it will always look like the weakest point. Wait until the day is over before comparing it.</p>
+<p>The first time you open Reports on a fresh database the charts will be empty, because there are no sales yet. Use <strong>Add sample history</strong> to fill 400 days of example trade, and <strong>Remove sample history</strong> to clear it again. The sample rows are marked when written, so removing them never touches a real payment.</p>
+<h2 id="14-platform-owner">14. Platform owner</h2>
+<ol>
+<li>Open <code>/platform</code>.</li>
+<li>Sign in as <code>owner@foodle.test</code>.</li>
+<li>Read the cafe table. It shows the cafe name, its short name, the branch count and the status.</li>
+<li>Press <strong>Disable</strong> to stop a cafe, or <strong>Enable</strong> to switch it back on.</li>
+</ol>
+<p>This role has no access to cafe money, orders or bills. It only manages cafes and their active state.</p>
+<p>A disabled cafe cannot take guest orders. Guests see an error on the table page.</p>
+<h2 id="15-present-on-several-devices">15. Present on several devices</h2>
+<p>This is for a live demo on a tablet and a phone. It works on one trusted network only.</p>
+<ol>
+<li>Connect the host laptop, the tablet and the phone to the same private Wi-Fi or your own hotspot.</li>
+<li>Close Foodle with Ctrl and C in the launcher window.</li>
+<li>Double click <code>Start Presentation.bat</code>.</li>
+<li>Read the list of addresses it prints.</li>
+<li>Type the address of the network you share, then press Enter.</li>
+<li>Open the printed Staff link on the tablet.</li>
+<li>Open the printed Admin link on the laptop.</li>
+<li>Open the printed Customer link on the phone.</li>
+<li>Allow network access if Windows asks. Allow it on the private network only.</li>
+</ol>
+<p>Use the printed address on every device, never <code>localhost</code>. Do not forward the port. Do not enter real account details.</p>
+<p>Open the Table QR tab after this step and print the cards again. Codes printed from <code>127.0.0.1</code> do not work on other devices.</p>
+<p>This path is designed and gated, but it has not been rehearsed on a tablet and a phone in this build. Test it before you rely on it in front of an audience.</p>
+<h2 id="16-troubleshooting">16. Troubleshooting</h2>
+<div class="tw"><table>
+<thead><tr><th>What you see</th><th>Likely cause</th><th>What to do</th></tr></thead><tbody>
+<tr><td>"Foodle could not start" in the black window</td><td>Node.js is missing, or port 4182 is in use</td><td>Install Node.js 22 or newer, then close any other Foodle window and start again</td></tr>
+<tr><td>The browser opens but the page is blank</td><td>The server is still starting</td><td>Wait ten seconds and reload</td></tr>
+<tr><td>Nothing opens at all</td><td>The launcher window was closed</td><td>Start <code>Start Foodle.bat</code> again and keep the window open</td></tr>
+<tr><td>"this table QR code is not valid"</td><td>The code is from an old build, or the table is switched off</td><td>Open the Table QR tab and use the current card</td></tr>
+<tr><td>"Table T06 already exists in this branch"</td><td>The table name is used</td><td>Pick another name, for example <code>T07</code></td></tr>
+<tr><td>A product does not appear for guests</td><td>The item is archived, sold out, or marked unavailable</td><td>Check the item in the menu editor and in Stock</td></tr>
+<tr><td>Guests cannot open the link on a phone</td><td>The code points to <code>127.0.0.1</code></td><td>Use <code>Start Presentation.bat</code> and print the cards again</td></tr>
+<tr><td>A phone cannot reach the host</td><td>The network blocks devices from each other</td><td>Use your own hotspot, or a network that allows it</td></tr>
+<tr><td>Staff do not see a new order</td><td>The board does not update by itself</td><td>Press <strong>Refresh orders</strong></td></tr>
+<tr><td>"there is nothing to bill for this table"</td><td>The table has no open order</td><td>Send an order from the guest page first</td></tr>
+<tr><td>"open a shift before recording cash movements"</td><td>No shift is open</td><td>Open the Cash Drawer tab and press <strong>Open shift</strong></td></tr>
+<tr><td>"Enter the amount the customer handed over"</td><td>Cash was chosen with no amount</td><td>Type the amount, or choose QR</td></tr>
+<tr><td>"This product has no stock count yet, so there is nothing to take away"</td><td>The item shows <code>0</code></td><td>Record a restock first, then adjust</td></tr>
+<tr><td>"Stock cannot go below zero"</td><td>The change is larger than the count</td><td>Record a smaller amount</td></tr>
+<tr><td>The report shows zero after a payment</td><td>The page holds an old figure</td><td>Press <strong>Refresh report</strong> and check the branch</td></tr>
+<tr><td>"Cafe admin access required"</td><td>You are signed in as staff</td><td>Use the admin sign in on the same page</td></tr>
+<tr><td>"An account with that email already exists"</td><td>The email is taken</td><td>Sign in with it, or use another email</td></tr>
+<tr><td>"Use a password of at least 8 characters"</td><td>The password is too short</td><td>Use eight characters or more</td></tr>
+<tr><td>A photo is missing on a menu card</td><td>Only five items have a photo</td><td>This is expected. Pick one from the library or leave it empty</td></tr>
+<tr><td>The window is slow on a phone</td><td>The demo uses one laptop as the server</td><td>Keep the laptop awake and close other work</td></tr>
+</tbody></table></div>
+<h2 id="17-glossary">17. Glossary</h2>
+<div class="tw"><table>
+<thead><tr><th>Term</th><th>Meaning</th></tr></thead><tbody>
+<tr><td>Bill</td><td>One request for payment covering a whole table session</td></tr>
+<tr><td>Branch</td><td>One cafe location. A cafe can have more than one</td></tr>
+<tr><td>Cafe</td><td>One business on Foodle. Also called a tenant</td></tr>
+<tr><td>Cart</td><td>The items a guest has picked but not yet sent</td></tr>
+<tr><td>Cash drawer</td><td>The cash record for one shift, with pay ins and pay outs</td></tr>
+<tr><td>Category</td><td>A menu group, for example Beverages or Desserts and Kuih</td></tr>
+<tr><td>Guest</td><td>A customer at a table. No account is needed</td></tr>
+<tr><td>Kitchen board</td><td>The staff screen with the four order lanes</td></tr>
+<tr><td>Modifier</td><td>A choice on an item, for example sugar level or an extra</td></tr>
+<tr><td>Platform owner</td><td>The role that manages cafes. It does not see cafe money</td></tr>
+<tr><td>QR token</td><td>The long code in a table link. It identifies one table</td></tr>
+<tr><td>Settled</td><td>A bill that staff have confirmed as paid</td></tr>
+<tr><td>Shift</td><td>One period of service with its own opening float</td></tr>
+<tr><td>Sold out</td><td>An item with stock <code>-1</code>. Guests cannot order it</td></tr>
+<tr><td>Stock movement</td><td>One recorded change to a count: restock, adjust or waste</td></tr>
+<tr><td>Table session</td><td>The open visit at one table. It can hold several orders</td></tr>
+<tr><td>Tenant</td><td>The database word for one cafe</td></tr>
+</tbody></table></div>
+<h2 id="18-money-and-charges">18. Money and charges</h2>
+<p>All money is stored as whole sen. One ringgit is 100 sen. The screen shows ringgit with two decimals, for example <code>RM12.50</code>.</p>
+<p>A bill has these lines.</p>
+<div class="tw"><table>
+<thead><tr><th>Line</th><th>Meaning</th></tr></thead><tbody>
+<tr><td>Subtotal</td><td>Item prices and chosen options, multiplied by quantity</td></tr>
+<tr><td>Service charge</td><td>A percentage of the subtotal</td></tr>
+<tr><td>SST</td><td>A percentage of the taxable base</td></tr>
+<tr><td>Rounding</td><td>A small adjustment so the total ends in a round figure</td></tr>
+<tr><td>Total</td><td>What the guest pays</td></tr>
+</tbody></table></div>
+<p>The demo uses 10% service charge and 6% SST. These are prototype assumptions. They are not approved rates and they are not tax advice. Confirm every rate, the taxable base and the rounding rule with the business owner before any real use.</p>
+<p>Prices and totals always come from the database, never from the browser. A staff member cannot type a total.</p>
+<h2 id="19-what-is-not-included">19. What is not included</h2>
+<p>Do not promise these in a demo. They are not in this build.</p>
+<ul>
+<li>Public hosting. Foodle runs on one laptop over a local network.</li>
+<li>Card payments. There is no card terminal and no gateway. Cash and QR are confirmed by hand.</li>
+<li>Receipt or kitchen printers. The only print action is the table card sheet.</li>
+<li>Delivery and rider tracking.</li>
+<li>OCR import from food delivery platforms.</li>
+<li>Custom photo upload. There is a fixed library of five photos.</li>
+<li>Profit, expenses or cost of goods.</li>
+<li>Tips, refunds, bill splitting, bill merging, and voids.</li>
+<li>Two factor sign in.</li>
+<li>Backups, restore, and long term data retention.</li>
+<li>Table deletion.</li>
+<li>Access from outside the local network.</li>
+</ul>
+  </main>
+</div>
+<footer>
+  <span>Foodle · IMS552 coursework build</span>
+  <nav aria-label="Footer" style="display:flex;gap:16px">
+    <a href="/">Landing</a><a href="/order">Guest menu</a><a href="/staff">Staff</a>
+    <a href="/admin">Cafe admin</a><a href="/policy">Terms and privacy</a>
+  </nav>
+</footer>
+</body>
+</html>

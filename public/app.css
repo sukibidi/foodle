@@ -1,0 +1,64 @@
+/* React-specific pieces that the old innerHTML screens never needed.
+   Everything else keeps using the existing tokens from base.css and service.css. */
+
+/* ---------- modal ---------- */
+.modal-backdrop{position:fixed;inset:0;background:rgba(28,18,16,.62);display:flex;align-items:center;justify-content:center;padding:20px;z-index:60}
+.modal-box{background:var(--panel,#fff);border:1px solid var(--line,#d4d4d8);border-radius:14px;width:100%;max-width:440px;max-height:86vh;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 18px 60px rgba(28,18,16,.32)}
+.modal-box:focus{outline:none}
+.modal-head{padding:16px 18px;border-bottom:1px solid var(--line,#d4d4d8)}
+.modal-head h2{margin:0;font-size:17px;line-height:1.3}
+.modal-body{padding:18px;overflow:auto;flex:1;min-height:0}
+.modal-body > * + *{margin-top:10px}
+.modal-foot{display:flex;gap:8px;padding:14px 18px;border-top:1px solid var(--line,#d4d4d8)}
+.modal-foot .btn{flex:1}
+.modal-sub{font-size:12.5px;color:var(--muted,#55555e);margin:0}
+
+/* ---------- small shared helpers ---------- */
+.muted{color:var(--muted,#55555e)}
+.small{font-size:12px}
+.center{text-align:center}
+.num{text-align:right;font-variant-numeric:tabular-nums}
+.login-card{max-width:420px;margin:40px auto}
+.branch-card{padding:12px}
+.branch-card select{min-width:220px}
+.branch-checks{display:flex;gap:14px;flex-wrap:wrap}
+.branch-opt{width:auto}
+.small-head{font-size:13px;margin:14px 0 6px}
+.rule-list{margin:0;padding-left:18px;color:var(--muted,#55555e);font-size:13px;line-height:1.8}
+.rule-list b{color:var(--ink,#18181b)}
+.profit-note{border-color:#5c2626}
+.profit-note h2{color:var(--amber,#55555e)}
+
+/* ---------- customer page ---------- */
+.menu-cat-title{font-size:12px;text-transform:uppercase;letter-spacing:.5px;color:var(--muted,#55555e);margin:14px 0 2px}
+.prod-buy{text-align:right;white-space:nowrap}
+.choice-note{color:#55555e;margin-top:3px}
+.cart-title{font-weight:600;margin-bottom:8px}
+.cart-line{display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-bottom:1px solid var(--line,#d4d4d8)}
+.tracker-status{text-align:center}
+.tracker-stage{font-size:22px;font-weight:700;margin-top:4px}
+.tracker-items{border-top:1px solid var(--line,#d4d4d8);padding-top:12px}
+.tracker-line{display:flex;justify-content:space-between;font-size:13px;padding:2px 0}
+
+/* ---------- stock table ---------- */
+.stock-table{width:100%;border-collapse:collapse;font-size:14px}
+.stock-table th,.stock-table td{text-align:left;padding:9px 8px;border-bottom:1px solid var(--line,#d4d4d8);vertical-align:middle}
+.stock-table th{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted,#55555e);font-weight:600}
+.stock-table td.num{text-align:right;font-variant-numeric:tabular-nums}
+.stock-count{font-weight:700;font-variant-numeric:tabular-nums}
+.stock-count.low{color:#a14646}
+.stock-count.untracked{color:var(--muted,#55555e);font-weight:500}
+.stock-count.out{color:#8c2f2f;text-decoration:line-through}
+.stock-actions{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.stock-actions input{width:74px;padding:6px 8px;border:1px solid var(--line,#d4d4d8);border-radius:6px;font:inherit;font-size:13px}
+.stock-actions select{padding:6px 8px;border:1px solid var(--line,#d4d4d8);border-radius:6px;font:inherit;font-size:13px}
+.stock-actions .btn{padding:6px 11px;font-size:13px;width:auto}
+
+/* ---------- catalogue form ---------- */
+.catalog-form{border:1px solid var(--line,#d4d4d8);border-radius:10px;padding:16px;margin:14px 0;display:grid;gap:10px;background:var(--panel,#fff)}
+.catalog-form h3{margin:0;font-size:15px}
+
+/* Keep the printed table card sheet clean of React chrome too. */
+@media print{
+  #root > header, .workspace-rail, .no-print{display:none!important}
+}

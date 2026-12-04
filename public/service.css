@@ -1,0 +1,59 @@
+:root{--berry:#a14646;--coral:#da6556;--apricot:#eb895b;--gold:#fdb773;--fd-paper:#fff7ee;--fd-white:#fff;--fd-ink:#38221e;--fd-line:#ecd5c7;--fd-accent:var(--berry);--fd-tint:#fce8d9;--fd-focus:#813636}
+.work{--radius:12px;--muted:#645a70;--green:var(--fd-accent);--amber:#81501a;--red:#9c2946;--mono:Consolas,monospace;background:var(--fd-paper)}
+.work .workspace-head{background:#231a32}.work .workspace-top #nav button[aria-current]{background:#423153;border-color:#68557b}.work .task-bar{box-shadow:0 3px 12px #20192a0a}.work .card,.work .cart-rail,.work .phone{border-radius:12px}.work button:focus-visible,.work a:focus-visible,.work input:focus-visible{outline:3px solid var(--fd-focus);outline-offset:2px}.work .btn{transition:background-color 150ms,color 150ms}.work .btn:not(.ghost):not(.danger):hover{background:#4327a8}.work main{padding-top:28px}
+.work .customer-welcome{background:#2d2141;border-color:#2d2141;color:white;padding:clamp(22px,5vw,64px);margin-bottom:20px}.work .customer-welcome :is(.sub,.workspace-kicker,label){color:#eee5fb}.work .customer-welcome h1{font-size:clamp(34px,6vw,72px);letter-spacing:-.06em;line-height:1;margin:12px 0}.work .customer-welcome .sub{max-width:50ch;font-size:16px}.customer-welcome .row{margin-top:22px;max-width:780px}.work .customer-welcome .btn#demo-table{background:#eee8ff;color:#3c2588;border-color:#eee8ff}.work .customer-welcome .btn#demo-table:hover{background:white}.work .order-context{border-radius:12px 12px 0 0}.work .menu-products{gap:12px}.work .prod,.work .prod:last-child{padding:16px;border-radius:10px;min-height:106px}.work .prod .n{font-size:16px}.work .cart-rail{padding:20px}.work .bag-shortcut{border-radius:9px}
+.surface-title{display:flex;align-items:end;justify-content:space-between;gap:14px;flex-wrap:wrap;margin:0 0 20px}.surface-title h1{font-size:clamp(28px,4vw,40px);letter-spacing:-.05em;margin:0}.surface-title p{margin:4px 0;color:var(--muted)}
+.kitchen-board,.floor-grid{display:grid;gap:14px;grid-template-columns:repeat(4,minmax(0,1fr));align-items:start}.kitchen-lane{background:#eeebf2;border:1px solid var(--fd-line);border-radius:12px;padding:12px;min-width:0}.kitchen-lane h2{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:16px;margin:2px 0 12px}.kitchen-lane h2 span{background:white;border-radius:8px;padding:2px 8px;font-variant-numeric:tabular-nums}.kitchen-lane[data-stage=new]{background:#eee8ff}.kitchen-lane[data-stage=preparing]{background:#fbefe0}.kitchen-lane[data-stage=ready]{background:#e6f3ec}.ticket,.floor-tile{border:1px solid var(--fd-line);background:#fff;border-radius:10px;padding:14px;overflow-wrap:anywhere}.ticket+.ticket{margin-top:10px}.ticket-head,.ticket-foot{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}.ticket-head span,.ticket-time,.ticket small,.lane-empty{font-size:12px;color:var(--muted)}.ticket ul{list-style:none;margin:10px 0;padding:10px 0;border-block:1px solid var(--fd-line)}.ticket small{display:block}.ticket-note{background:#fff1d8;color:#694414;border-radius:6px;padding:6px 8px;font-size:13px}.floor-tile h3{margin:0 0 6px}.floor-tile .btn{display:block;margin-top:10px}.work .pill.available{background:#e6f3ec;color:#24563b}.work .pill.bill-due{background:#fff0d7;color:#6e4712}.floor-tile p{margin:10px 0 4px}.work .sales-dashboard .report-primary{border-radius:12px}
+@media(max-width:1020px){.kitchen-board,.floor-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:480px){.kitchen-board{grid-template-columns:minmax(0,1fr)}.work main{padding-top:14px}.work .customer-welcome .row{margin-top:12px}.work .customer-welcome .row>div{flex-basis:100%}.floor-grid{gap:8px}.floor-tile{padding:10px}}
+@media(prefers-reduced-motion:reduce){.work .btn{transition:none}}
+.workspace-shell{display:grid;grid-template-columns:minmax(0,1fr) minmax(240px,300px);align-items:start;gap:clamp(20px,2.4vw,32px);width:min(1480px,calc(100% - 48px));margin:auto;padding-block:28px}
+.work .workspace-shell main{width:100%;min-width:0;margin:0;padding:0}
+.workspace-rail{padding:0;border:0;border-radius:0;background:none;display:grid;gap:14px}
+.workspace-rail h2{margin:0 0 6px;font-size:19px}.workspace-rail p:last-child{margin:0;color:var(--muted)}
+.rail-card{border:1px solid var(--fd-line);border-radius:12px;background:#fff;padding:16px}
+.rail-card h2,.rail-card h3{margin:0 0 8px;font-size:16px;line-height:1.25}
+.rail-card .workspace-kicker{margin-bottom:4px}
+.rail-card p{margin:0;color:var(--muted);font-size:14px;line-height:1.5}
+.rail-card p + p{margin-top:8px}
+.rail-card ul{margin:0;padding-left:18px;color:var(--muted);font-size:14px;line-height:1.55}
+.rail-card li{margin:2px 0}
+.rail-card li + li{margin-top:5px}
+.rail-lead{border-top:4px solid var(--apricot)}
+.rail-meta{font-size:12.5px;color:var(--muted)}
+.rail-tabs{display:grid;gap:6px;margin-top:2px}
+.rail-tabs button{font:inherit;font-size:13px;font-weight:600;text-align:left;cursor:pointer;padding:9px 11px;border:1px solid var(--fd-line);border-radius:8px;background:#fffdfa;color:var(--fd-ink)}
+.rail-tabs button:hover{border-color:var(--apricot);background:#fdeee0;color:var(--berry)}
+.rail-tabs button:disabled{opacity:.55;cursor:default}
+.rail-link{display:inline-block;margin-top:8px;font-size:13.5px;font-weight:600;color:var(--berry)}
+/* Without a help column the board has the whole page. Four lanes of that width
+   would leave each ticket as a very wide, very short strip, so the board keeps
+   the four stages side by side and caps how wide the ticket cards may grow. */
+.pos-shell .kitchen-board {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+@media (max-width: 1400px) {
+  .pos-shell .kitchen-board { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (max-width: 760px) {
+  .pos-shell .kitchen-board { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* a ticket reads better in a column than stretched across a lane */
+.pos-shell .ticket { max-width: 46ch; }
+@media(max-width:860px){.workspace-shell{grid-template-columns:minmax(0,1fr);width:calc(100% - 24px);padding-block:14px;gap:12px}.workspace-rail{margin-bottom:12px}}
+@media(max-width:480px){.work .workspace-shell .kitchen-board{grid-template-columns:minmax(0,1fr)}}
+.work .workspace-head,.work .customer-welcome{background:var(--berry);border-color:var(--berry)}
+.work .workspace-top #nav button{color:#fff}.work .workspace-top #nav button[aria-current]{background:#743131;border-color:var(--gold)}
+.work .task-bar{box-shadow:0 3px 12px #38221e14}.work .wordmark::before{background:var(--gold);color:var(--fd-ink)}
+.work .btn:not(.ghost):not(.danger):hover{background:#813636}
+.work .customer-welcome :is(.sub,.workspace-kicker,label){color:#fff3e8}
+.work .customer-welcome .btn#demo-table{background:var(--gold);border-color:var(--gold);color:var(--fd-ink)}
+.work .customer-welcome #load{background:#743131;border-color:#fff0dc}
+.work .customer-welcome :focus-visible,.work .workspace-top :focus-visible{outline-color:var(--gold)}
+.workspace-rail{border-top:4px solid var(--apricot)}
+.kitchen-lane{background:var(--fd-paper)}.kitchen-lane[data-stage=new]{background:var(--fd-tint);border-top:4px solid var(--coral)}.kitchen-lane[data-stage=preparing]{background:#fff0e4;border-top:4px solid var(--apricot)}.kitchen-lane[data-stage=ready]{background:#fff3df;border-top:4px solid var(--gold)}
+.work.guest .workspace-top{min-height:56px}.work.guest .task-inner strong{display:none}
+.work.guest .task-inner button{padding-inline:14px}

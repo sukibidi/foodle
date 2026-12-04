@@ -1,0 +1,45 @@
+/* Foodle staff extras: table QR cards and stock.
+   Uses the shared tokens from service.css so the new tabs match the shell. */
+
+.qr-layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(280px,.85fr);gap:20px;align-items:start}
+@media (max-width:880px){.qr-layout{grid-template-columns:1fr}}
+
+.qr-sheet{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:14px}
+.qr-card{border:1px solid var(--fd-line);border-radius:10px;background:#fff;padding:14px;text-align:center;break-inside:avoid}
+.qr-card .qr-table{font-family:var(--serif,Georgia,serif);font-weight:700;font-size:18px;letter-spacing:-.01em}
+.qr-card .qr-cafe{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--fd-muted,#6b4d45)}
+.qr-card .qr-code{margin:10px auto 8px;width:100%;max-width:150px;aspect-ratio:1;display:block}
+.qr-card .qr-code svg{display:block;width:100%;height:100%}
+.qr-card .qr-hint{font-size:11.5px;line-height:1.35;color:var(--fd-muted,#6b4d45)}
+.qr-card .qr-url{font-family:ui-monospace,Consolas,monospace;font-size:9.5px;word-break:break-all;color:var(--fd-muted,#6b4d45);margin-top:6px}
+.qr-empty{border:1px dashed var(--fd-line);border-radius:10px;padding:22px;text-align:center;color:var(--fd-muted,#6b4d45)}
+
+.stock-table{width:100%;border-collapse:collapse;font-size:14px}
+.stock-table th,.stock-table td{text-align:left;padding:9px 8px;border-bottom:1px solid var(--fd-line);vertical-align:middle}
+.stock-table th:last-child,.stock-table td:last-child{width:248px;white-space:nowrap}
+.stock-table th{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--fd-muted,#6b4d45);font-weight:600}
+.stock-table td.num{text-align:right;font-variant-numeric:tabular-nums}
+.stock-table .stock-count{font-weight:700;font-variant-numeric:tabular-nums}
+.stock-table .stock-count.low{color:#a14646}
+.stock-table .stock-count.untracked{color:var(--fd-muted,#6b4d45);font-weight:500}
+.stock-table .stock-count.out{color:#8c2f2f;text-decoration:line-through}
+.stock-actions{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.stock-actions input{width:74px;padding:6px 8px;border:1px solid var(--fd-line);border-radius:6px;font:inherit;font-size:13px}
+.stock-actions select{padding:6px 8px;border:1px solid var(--fd-line);border-radius:6px;font:inherit;font-size:13px}
+.stock-actions .btn{padding:6px 11px;font-size:13px;width:auto}
+
+/* printing a table card sheet: only the QR cards, white background */
+@media print {
+  body{background:#fff}
+  .workspace-head,.task-bar,.workspace-rail,.tabs,.no-print,.qr-layout>form,
+  .surface-title,.card>.sub{display:none!important}
+  .workspace-shell{display:block!important;padding:0}
+  main{width:auto;max-width:none;margin:0;padding:0}
+  .card{border:0;padding:0;box-shadow:none}
+  .card>h2{font-size:13pt;margin:0 0 6mm}
+  .qr-sheet{grid-template-columns:repeat(3,1fr);gap:8mm}
+  .qr-card{border:1px solid #d9c4b6;page-break-inside:avoid}
+  .qr-card .qr-code{max-width:110px}
+  .qr-url{display:none}
+  @page{margin:12mm}
+}

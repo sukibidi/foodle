@@ -1,0 +1,662 @@
+<!-- COURSEWORK DRAFT — NOT LEGAL ADVICE. Student draft for IMS552. Not reviewed by a lawyer. A qualified person must review this page before any real business uses it. See the visible banner at the top of the page. -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Foodle — Terms, Acceptable Use and Privacy Policy (Coursework Draft)</title>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<meta name="description" content="Coursework draft of Foodle's terms, acceptable use and privacy policy. Not legal advice.">
+<meta name="robots" content="noindex">
+<style>
+  :root{
+    --paper:#fff7ee;
+    --panel:#ffffff;
+    --ink:#38221e;
+    --line:#ecd5c7;
+    --berry:#a14646;
+    --coral:#da6556;
+    --apricot:#eb895b;
+    --gold:#fdb773;
+    --focus:#813636;
+    --muted:#6b5751;
+    --radius:12px;
+    --measure:68ch;
+  }
+
+  *,*::before,*::after{box-sizing:border-box}
+
+  html{-webkit-text-size-adjust:100%}
+
+  body{
+    margin:0;
+    background:var(--paper);
+    color:var(--ink);
+    font-family:"Segoe UI",system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif;
+    font-size:17px;
+    line-height:1.65;
+  }
+
+  a{color:var(--berry);text-underline-offset:2px}
+  a:hover{color:var(--focus)}
+  a:focus-visible,
+  button:focus-visible{outline:3px solid var(--focus);outline-offset:2px;border-radius:4px}
+
+  .skip{
+    position:absolute;left:-9999px;top:0;
+    background:var(--panel);color:var(--ink);
+    padding:10px 16px;border:2px solid var(--berry);border-radius:0 0 var(--radius) 0;
+    z-index:50;
+  }
+  .skip:focus{left:0}
+
+  /* ---------- draft banner ---------- */
+  .draft{
+    background:var(--berry);
+    color:#fff6ec;
+    border-bottom:4px solid var(--gold);
+    padding:14px 24px;
+  }
+  .draft-inner{
+    max-width:1180px;margin:0 auto;
+    display:flex;flex-wrap:wrap;gap:10px 16px;align-items:baseline;
+  }
+  .draft-tag{
+    flex:0 0 auto;
+    background:var(--gold);color:var(--ink);
+    font-size:12px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;
+    padding:3px 10px;border-radius:999px;
+  }
+  .draft p{margin:0;font-size:15px;line-height:1.5;max-width:76ch}
+  .draft strong{color:#fff}
+
+  /* ---------- masthead ---------- */
+  .masthead{
+    max-width:1180px;margin:0 auto;padding:34px 24px 6px;
+  }
+  .backlink{
+    display:inline-block;font-size:15px;font-weight:600;
+    text-decoration:none;
+    border:1px solid var(--line);background:var(--panel);
+    padding:7px 14px;border-radius:999px;
+  }
+  .backlink:hover{border-color:var(--berry)}
+  h1{
+    font-size:clamp(30px,4.4vw,46px);
+    line-height:1.1;
+    letter-spacing:-.03em;
+    margin:18px 0 8px;
+    max-width:26ch;
+  }
+  .standfirst{
+    margin:0 0 4px;color:var(--muted);font-size:16px;max-width:var(--measure);
+  }
+  .meta{
+    margin:16px 0 0;padding:0;list-style:none;
+    display:flex;flex-wrap:wrap;gap:8px 10px;
+    font-size:13px;color:var(--muted);
+  }
+  .meta li{
+    background:var(--panel);border:1px solid var(--line);
+    border-radius:999px;padding:3px 12px;
+  }
+  .meta li.warn{border-color:var(--apricot);color:#8a4520}
+
+  /* ---------- layout ---------- */
+  .shell{
+    max-width:1180px;margin:0 auto;
+    display:grid;
+    grid-template-columns:minmax(200px,250px) minmax(0,1fr);
+    gap:36px;
+    padding:22px 24px 72px;
+    align-items:start;
+  }
+
+  .index{
+    position:sticky;top:20px;
+    background:var(--panel);
+    border:1px solid var(--line);
+    border-top:4px solid var(--apricot);
+    border-radius:var(--radius);
+    padding:18px 18px 14px;
+  }
+  .index h2{
+    margin:0 0 10px;font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);
+  }
+  .index ol{margin:0;padding-left:1.25em;font-size:14px;line-height:1.45}
+  .index li{margin:0 0 7px}
+  .index a{text-decoration:none;display:inline-block;padding:1px 0}
+  .index a:hover{text-decoration:underline}
+
+  main{min-width:0}
+
+  .intro{
+    background:var(--panel);
+    border:1px solid var(--line);
+    border-left:6px solid var(--gold);
+    border-radius:var(--radius);
+    padding:18px 22px;
+    margin:0 0 30px;
+    max-width:var(--measure);
+  }
+  .intro p{margin:0;font-size:15.5px}
+  .intro p+p{margin-top:10px}
+
+  section{
+    max-width:var(--measure);
+    padding:0 0 6px;
+    margin:0 0 34px;
+    scroll-margin-top:16px;
+  }
+  section>h2{
+    font-size:clamp(20px,2.4vw,25px);
+    line-height:1.25;
+    letter-spacing:-.015em;
+    margin:0 0 4px;
+    padding:0 0 10px;
+    border-bottom:1px solid var(--line);
+  }
+  section>h2 .num{
+    color:var(--berry);
+    font-variant-numeric:tabular-nums;
+    margin-right:.5em;
+  }
+  h3{
+    font-size:16px;
+    letter-spacing:.01em;
+    margin:22px 0 6px;
+    color:#5c2f2c;
+  }
+  section p{margin:12px 0}
+  section p:first-of-type{margin-top:16px}
+
+  ul.plain,ol.steps{margin:12px 0;padding-left:1.35em}
+  ul.plain li,ol.steps li{margin:0 0 7px}
+  ul.plain li::marker{color:var(--coral)}
+  ol.steps li::marker{color:var(--berry);font-weight:700}
+
+  .callout{
+    border:1px solid var(--line);
+    border-left:6px solid var(--coral);
+    background:var(--panel);
+    border-radius:var(--radius);
+    padding:14px 18px;
+    margin:18px 0;
+  }
+  .callout p{margin:0}
+  .callout p+p{margin-top:9px}
+  .callout .label{
+    display:block;
+    font-size:12px;letter-spacing:.09em;text-transform:uppercase;
+    color:var(--berry);font-weight:700;margin-bottom:4px;
+  }
+
+  .tbc{
+    background:#fff3df;
+    border:1px dashed var(--apricot);
+    border-radius:6px;
+    padding:0 5px;
+    font-size:.88em;
+    font-weight:600;
+    letter-spacing:.02em;
+    color:#8a4520;
+    white-space:normal;
+  }
+
+  .fill{
+    display:inline-block;
+    min-width:20ch;
+    border-bottom:2px solid var(--berry);
+    font-weight:600;
+    color:var(--berry);
+  }
+
+  table{
+    width:100%;
+    border-collapse:collapse;
+    margin:16px 0;
+    font-size:15px;
+    background:var(--panel);
+    border:1px solid var(--line);
+    border-radius:var(--radius);
+    overflow:hidden;
+  }
+  caption{
+    caption-side:top;text-align:left;font-size:13px;color:var(--muted);padding:0 0 8px;
+  }
+  th,td{
+    text-align:left;vertical-align:top;
+    padding:10px 12px;
+    border-bottom:1px solid var(--line);
+  }
+  thead th{
+    background:#fdf0e4;
+    font-size:13px;letter-spacing:.05em;text-transform:uppercase;color:#6b3a34;
+    border-bottom:2px solid var(--line);
+  }
+  tbody tr:last-child th,
+  tbody tr:last-child td{border-bottom:0}
+  td code{
+    font-family:Consolas,ui-monospace,monospace;
+    font-size:.92em;background:#fbf1e7;padding:1px 5px;border-radius:4px;
+  }
+
+  footer.policy-foot{
+    border-top:1px solid var(--line);
+    background:var(--panel);
+    padding:26px 24px 40px;
+  }
+  .foot-inner{max-width:1180px;margin:0 auto;font-size:14px;color:var(--muted)}
+  .foot-inner p{margin:0 0 8px;max-width:70ch}
+  .foot-inner strong{color:var(--ink)}
+  .top-link{display:inline-block;margin-top:6px;font-weight:600}
+
+  /* ---------- responsive ---------- */
+  @media (max-width:760px){
+    .shell{grid-template-columns:minmax(0,1fr);gap:22px;padding:18px 18px 56px}
+    .index{position:static}
+    .index ol{
+      columns:2;column-gap:26px;
+      font-size:14px;
+    }
+    .index li{break-inside:avoid}
+    .masthead{padding:24px 18px 4px}
+    .draft{padding:12px 18px}
+  }
+  @media (max-width:560px){
+    body{font-size:16px}
+    .index ol{columns:1}
+    .shell{padding:14px 14px 44px}
+    .masthead{padding:20px 14px 4px}
+    .draft{padding:12px 14px}
+    .intro{padding:15px 16px}
+    .callout{padding:13px 15px}
+    table{font-size:14px}
+    th,td{padding:9px 10px}
+  }
+
+  @media (prefers-reduced-motion:no-preference){
+    html{scroll-behavior:smooth}
+  }
+
+  /* ---------- print ---------- */
+  @media print{
+    @page{margin:16mm 14mm}
+    html,body{background:#fff;color:#000;font-size:10.5pt;line-height:1.5}
+    .draft{
+      background:#fff;color:#000;
+      border:2px solid #000;border-radius:0;
+      padding:8pt 10pt;margin:0 0 12pt;
+    }
+    .draft strong{color:#000}
+    .draft-tag{
+      background:#fff;color:#000;border:1px solid #000;border-radius:0;
+      padding:0 4pt;
+    }
+    .shell{display:block;max-width:none;padding:0}
+    .index{display:none}
+    .masthead{padding:0;max-width:none}
+    .backlink{display:none}
+    h1{font-size:20pt;max-width:none;margin:0 0 6pt}
+    .standfirst{max-width:none;color:#000}
+    .meta{gap:4pt;font-size:9pt;color:#000}
+    .meta li{border:1pt solid #999;border-radius:0;padding:0 4pt}
+    .intro,.callout{
+      border:1pt solid #666;
+      border-left:3pt solid #666;
+      background:#fff;
+      border-radius:0;
+      padding:8pt 10pt;
+      max-width:none;
+    }
+    section{max-width:none;margin:0 0 14pt;break-inside:auto}
+    section>h2{
+      font-size:13.5pt;break-after:avoid;border-bottom:1pt solid #666;
+    }
+    h3{break-after:avoid;color:#000}
+    p,ul,ol,table{max-width:none}
+    p{orphans:3;widows:3}
+    a{color:#000;text-decoration:none}
+    a[href^="/"]::after,
+    a[href^="http"]::after{content:""}
+    .tbc{background:#fff;border:1pt dashed #000;color:#000;border-radius:0;padding:0 2pt}
+    .fill{border-bottom:1pt solid #000;color:#000;min-width:18ch}
+    th,td{border:1pt solid #999;padding:4pt 6pt}
+    thead th{background:#fff;color:#000;border-bottom:1.5pt solid #000}
+    table{break-inside:auto;border:1pt solid #666}
+    tr{break-inside:avoid}
+    footer.policy-foot{border-top:1pt solid #666;background:#fff;padding:10pt 0 0}
+    .foot-inner{max-width:none;color:#000}
+    .top-link{display:none}
+  }
+</style>
+<link rel="stylesheet" href="/pos-public.css">
+</head>
+<body>
+
+<a class="skip" href="#main">Skip to the policy text</a>
+
+<div class="draft" role="note" aria-label="Draft warning">
+  <div class="draft-inner">
+    <span class="draft-tag">Coursework draft</span>
+    <p><strong>Not legal advice.</strong> This is a student draft for the IMS552 project. It has not been reviewed by a lawyer. A qualified person must review it before any real business uses it. Foodle is a coursework build, not a commercial service.</p>
+  </div>
+</div>
+
+<header class="masthead">
+  <a class="backlink" href="/landing">&#8592; Back to Foodle</a>
+  <h1>Terms, acceptable use and privacy policy</h1>
+  <p class="standfirst">How Foodle works, what a cafe must do when it uses it, and what happens to the data.</p>
+  <ul class="meta">
+    <li>Version: draft 1</li>
+    <li>Applies to: the Foodle demo build</li>
+    <li class="warn">Status: unreviewed</li>
+    <li>Governing law: Malaysia <span class="tbc">[TO BE CONFIRMED]</span></li>
+  </ul>
+</header>
+
+<div class="shell">
+
+  <nav class="index" aria-labelledby="index-heading">
+    <h2 id="index-heading">On this page</h2>
+    <ol>
+      <li><a href="#about">About Foodle</a></li>
+      <li><a href="#accounts">Accounts and eligibility</a></li>
+      <li><a href="#acceptable-use">Acceptable use</a></li>
+      <li><a href="#owners">Business owner duties</a></li>
+      <li><a href="#orders">Orders and payments</a></li>
+      <li><a href="#availability">Availability and changes</a></li>
+      <li><a href="#data">Data we store</a></li>
+      <li><a href="#privacy">Customer privacy</a></li>
+      <li><a href="#ip">Intellectual property</a></li>
+      <li><a href="#liability">Limitation of liability</a></li>
+      <li><a href="#termination">Termination</a></li>
+      <li><a href="#law">Governing law</a></li>
+      <li><a href="#changes">Changes to these terms</a></li>
+      <li><a href="#contact">Contact</a></li>
+    </ol>
+  </nav>
+
+  <main id="main">
+
+    <div class="intro">
+      <p>Foodle is a cafe management system built as an IMS552 coursework project. It runs on a local machine. It is not a public service and is not for sale.</p>
+      <p>This page has three jobs. It explains what Foodle does. It sets out the rules for people who use it. It explains what data is stored and for how long.</p>
+      <p>Where a real policy would need a lawyer, this draft leaves a marked gap instead of making up a rule. Gaps look like this: <span class="tbc">[TO BE CONFIRMED]</span>.</p>
+    </div>
+
+    <section id="about">
+      <h2><span class="num">1.</span>About Foodle</h2>
+
+      <p>Foodle is a web app for running a small cafe. It has three parts.</p>
+
+      <ul class="plain">
+        <li><strong>Guests</strong> open a menu, place an order and follow its progress.</li>
+        <li><strong>Staff</strong> see new orders, move them through the kitchen, print a bill and record payment.</li>
+        <li><strong>Admins</strong> manage menu items, prices, tables, staff accounts and sales reports.</li>
+      </ul>
+
+      <p>Foodle is software only. It does not cook food, serve drinks or employ anyone. The cafe that runs it is a separate business.</p>
+
+      <div class="callout">
+        <p><span class="label">Gap — operator details</span>The legal name of the operator, the business registration number and the registered address are not stated in this draft. No numbers or addresses are invented here. Add them only when a real entity exists. <span class="tbc">[TO BE CONFIRMED]</span></p>
+      </div>
+    </section>
+
+    <section id="accounts">
+      <h2><span class="num">2.</span>Accounts and eligibility</h2>
+
+      <p>You need an account to use the staff or admin pages. Guests do not need an account to order.</p>
+
+      <p>To hold an account you must:</p>
+
+      <ul class="plain">
+        <li>be at least 18 years old;</li>
+        <li>be added by a business owner or an existing admin;</li>
+        <li>use your own name, not a shared or borrowed identity.</li>
+      </ul>
+
+      <p>Keep your password private. Do not share a login. Do not let one person work under another person's name. Every action in Foodle is recorded against the account that did it.</p>
+
+      <p>Tell the business owner at once if you think someone else has used your account. The owner can remove an account or limit it to one branch.</p>
+
+      <p>The demo build uses demo sign-ins. Do not create accounts with real personal details in the demo.</p>
+    </section>
+
+    <section id="acceptable-use">
+      <h2><span class="num">3.</span>Acceptable use</h2>
+
+      <p>Use Foodle for running a cafe. Do not use it for anything else.</p>
+
+      <p>You must not:</p>
+
+      <ul class="plain">
+        <li>enter false menu items, false prices or false orders;</li>
+        <li>record a payment that did not happen;</li>
+        <li>change or delete records to hide a mistake or a loss;</li>
+        <li>copy, resell or rent out the software;</li>
+        <li>try to break into another branch, another account or the database;</li>
+        <li>upload files that contain malware or unlawful material;</li>
+        <li>use the system to harass staff, guests or anyone else;</li>
+        <li>collect guest data for marketing without a lawful basis.</li>
+      </ul>
+
+      <p>Do not run a real shop on Foodle until the owner has read this page and put proper backups in place.</p>
+    </section>
+
+    <section id="owners">
+      <h2><span class="num">4.</span>Business owner responsibilities</h2>
+
+      <p>If you run a cafe on Foodle, you are responsible for what the cafe does. Foodle only stores and shows what you enter.</p>
+
+      <h3>Menu and prices</h3>
+      <p>Keep item names, descriptions, photos, prices and availability correct. If a price is wrong, a guest may order at that price. You must honour or correct it under your own consumer-law duties. <span class="tbc">[TO BE CONFIRMED: price display and honouring rules]</span></p>
+
+      <h3>Tax and service charge</h3>
+      <p>You set the tax rate, the service charge rate, the tax base and the rounding rule. These sit in one place per business, not per branch. Check that each rate is right for your business, and show the result to guests clearly.</p>
+      <p>Foodle does not work out what the law requires you to charge. <span class="tbc">[TO BE CONFIRMED: tax treatment and receipt requirements]</span></p>
+
+      <h3>Staff accounts</h3>
+      <p>You decide who gets an account and what role they hold. Give the smallest access the job needs. Remove an account on the day a person leaves. You are responsible for actions taken under accounts you created.</p>
+
+      <h3>Table QR codes</h3>
+      <p>Each table has a code that opens the menu for that table. Print the right code for the right table. Do not post a table code where the public can reuse it from outside the cafe. If a code leaks, replace it and stop the old one.</p>
+
+      <h3>Guest data and records</h3>
+      <p>You decide what guest data is collected and why. See section <a href="#privacy">8</a>.</p>
+      <p>You are also responsible for keeping the records your business needs, including bills, for as long as the law requires. Foodle's demo retention is short. Do not treat it as your book of record.</p>
+    </section>
+
+    <section id="orders">
+      <h2><span class="num">5.</span>Orders and payments</h2>
+
+      <div class="callout">
+        <p><span class="label">Important</span><strong>Foodle does not process card payments in this version.</strong> There is no card terminal, no card storage and no card processing in this build.</p>
+      </div>
+
+      <p>Payment works like this:</p>
+
+      <ol class="steps">
+        <li>A guest places an order. It appears on the kitchen board.</li>
+        <li>Staff move the order from new, to preparing, to ready, to served.</li>
+        <li>A guest or a staff member asks for the bill for that table.</li>
+        <li>Staff take cash, or scan a QR payment on their own device or terminal.</li>
+        <li>Staff record the payment in Foodle by hand, choosing cash or QR.</li>
+      </ol>
+
+      <p>The last step is a human confirmation. Foodle does not check a bank, an e-wallet or a card network. If staff record a payment that never arrived, Foodle will still show the bill as settled.</p>
+
+      <h3>Foodle is not a party to the sale</h3>
+      <p>The sale is between the cafe and its customer. Foodle does not set the price, does not take the money, does not refund it and does not guarantee the food. Any dispute about food, service, price, a refund or a charged amount is between the cafe and its customer.</p>
+
+      <p>A bill keeps a copy of item names and unit prices as they were when the order was placed. A later price change does not rewrite an old bill.</p>
+
+      <p>Stock figures come from recorded sales and manual adjustments. They are a guide, not a stock audit.</p>
+    </section>
+
+    <section id="availability">
+      <h2><span class="num">6.</span>Availability and changes</h2>
+
+      <p>Foodle is a coursework build. It runs on one laptop over a local network. It is not hosted and not monitored, and it has no uptime promise.</p>
+
+      <p>The service may be slow, offline or broken at any time. It may lose data if the machine fails. There is no backup service in this build.</p>
+
+      <p>Features may change or be removed without notice. This build does not include card payments, printers, delivery, tips, expense accounting, custom photo uploads or hosted deployment.</p>
+
+      <p>Do not rely on Foodle for a real trading day. <span class="tbc">[TO BE CONFIRMED: support hours, maintenance window and backup commitments before any commercial use]</span></p>
+    </section>
+
+    <section id="data">
+      <h2><span class="num">7.</span>Data we store, and retention</h2>
+
+      <p>Foodle stores only what the screens need.</p>
+
+      <table>
+        <caption>What is stored, and what it is for.</caption>
+        <thead>
+          <tr><th scope="col">Record</th><th scope="col">What it holds</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th scope="row">Account details</th>
+            <td>Name, email address, password hash and role for each staff or admin account, plus the branches the account can use.</td>
+          </tr>
+          <tr>
+            <th scope="row">Business and menu</th>
+            <td>Business settings, branch names, tables and table codes, categories, products, prices, photos and modifiers.</td>
+          </tr>
+          <tr>
+            <th scope="row">Orders and bills</th>
+            <td>Table sessions, orders, order lines, item and price copies, kitchen notes, bill totals, tax and service charge amounts, and recorded payments with the staff member who confirmed them.</td>
+          </tr>
+          <tr>
+            <th scope="row">Stock movements</th>
+            <td>Each change to stock, marked as a sale, restock, adjustment or waste, with the time and the account that made it.</td>
+          </tr>
+          <tr>
+            <th scope="row">Audit events</th>
+            <td>A record of actions such as sign-in, menu edits and payment confirmation, with the account, the target record and the time.</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <p>Foodle does not store card numbers. It does not store customer addresses or phone numbers in this build.</p>
+
+      <h3>Retention</h3>
+      <p>This is a demo. Operational personal data — accounts, orders, bills, stock movements and audit events — is kept for <strong>90 days</strong>, then it is expected to be cleared.</p>
+      <p>The 90-day figure is a demo setting, not a legal retention period. Real periods depend on tax, company and record-keeping duties. <span class="tbc">[TO BE CONFIRMED: statutory retention periods and deletion method]</span></p>
+
+      <p>Passwords are stored as hashes, not as plain text. Access is limited by role: staff see their branch, admins see their business, platform owners see the platform view.</p>
+    </section>
+
+    <section id="privacy">
+      <h2><span class="num">8.</span>Customer personal data and privacy</h2>
+
+      <p>Guests can order without an account. Foodle does not ask a guest for a name, phone number, email address or card details in this build.</p>
+
+      <p>What a guest order does create is a table session and an order with a time, the items chosen, and a kitchen note if one was typed. That is enough to show that someone sat at a table at a certain time. Treat it as personal data.</p>
+
+      <p>Basic rules for the business:</p>
+
+      <ul class="plain">
+        <li>Collect only what the order needs. Do not add fields for curiosity.</li>
+        <li>Tell guests what you collect. A short notice on the menu page is enough for a demo.</li>
+        <li>Keep it only as long as you need it. See the 90-day demo note above.</li>
+        <li>Do not sell guest data or pass it to advertisers.</li>
+        <li>Give a guest a way to ask what you hold about them. <span class="tbc">[TO BE CONFIRMED: request route, identity check and response time]</span></li>
+        <li>Report a suspected data breach to the right authority in the time the law sets. <span class="tbc">[TO BE CONFIRMED: breach notification duties and deadlines]</span></li>
+      </ul>
+
+      <p>This build has no analytics, no advertising trackers and no third-party scripts. Photos are served from the local machine.</p>
+    </section>
+
+    <section id="ip">
+      <h2><span class="num">9.</span>Intellectual property</h2>
+
+      <p>The Foodle name, interface, source code and written materials belong to the project authors, except where a credit says otherwise.</p>
+
+      <p>Reference food photos are served locally and credited on the menu page. They remain the property of their owners and are used only to illustrate a demo menu. Replace them before any real use.</p>
+
+      <p>Menu content, prices and business data that a cafe enters remain the cafe's own.</p>
+
+      <p>You may not copy the code, resell it, or present it as your own work for assessment. <span class="tbc">[TO BE CONFIRMED: licence terms and any third-party asset permissions]</span></p>
+    </section>
+
+    <section id="liability">
+      <h2><span class="num">10.</span>Limitation of liability</h2>
+
+      <p>Foodle is provided as-is for coursework. It comes with no warranty of any kind.</p>
+
+      <p>To the extent the law allows:</p>
+
+      <ul class="plain">
+        <li>the authors are not liable for lost sales, lost data, wrong prices, wrong bills, wrong stock counts or missed orders;</li>
+        <li>the authors are not liable for any act or failure of a cafe that uses the software;</li>
+        <li>the authors are not liable for indirect or consequential loss.</li>
+      </ul>
+
+      <p>Nothing here limits liability that cannot be limited by law, including liability for death or personal injury caused by negligence, or for fraud. <span class="tbc">[TO BE CONFIRMED: enforceability of these limits under Malaysian consumer law]</span></p>
+    </section>
+
+    <section id="termination">
+      <h2><span class="num">11.</span>Termination</h2>
+
+      <p>A business owner may stop using Foodle at any time. Access ends when the local instance is shut down or the data directory is removed.</p>
+
+      <p>The operator may suspend or remove an account that breaks section <a href="#acceptable-use">3</a>, or that puts other users or the data at risk.</p>
+
+      <p>On termination, export or print the records you must keep by law before the data is cleared. Foodle does not run an export for you in this build.</p>
+
+      <p>Sections <a href="#ip">9</a>, <a href="#liability">10</a> and <a href="#law">12</a> survive termination.</p>
+    </section>
+
+    <section id="law">
+      <h2><span class="num">12.</span>Governing law</h2>
+
+      <p>This draft is meant to be governed by the laws of Malaysia.</p>
+
+      <p>Governing law: the laws of <span class="fill">____________________</span> <span class="tbc">[TO BE CONFIRMED]</span></p>
+
+      <p>Courts with jurisdiction: <span class="fill">____________________</span> <span class="tbc">[TO BE CONFIRMED]</span></p>
+
+      <p>These blanks must be filled in by a qualified person. This draft does not choose a court or a dispute process.</p>
+    </section>
+
+    <section id="changes">
+      <h2><span class="num">13.</span>Changes to these terms</h2>
+
+      <p>These terms may change as the project develops. The version number at the top will change too.</p>
+
+      <p>For a real deployment, a cafe should be told about a material change before it takes effect, and should be able to stop using the service if it does not agree. <span class="tbc">[TO BE CONFIRMED: notice period and acceptance method]</span></p>
+    </section>
+
+    <section id="contact">
+      <h2><span class="num">14.</span>Contact</h2>
+
+      <p>Questions about this policy, an account, or a privacy request go to:</p>
+
+      <table>
+        <caption>Placeholders only. Nothing is filled in.</caption>
+        <tbody>
+          <tr><th scope="row">Name</th><td><span class="fill">____________________</span> <span class="tbc">[TO BE CONFIRMED]</span></td></tr>
+          <tr><th scope="row">Email</th><td><span class="fill">____________________</span> <span class="tbc">[TO BE CONFIRMED]</span></td></tr>
+          <tr><th scope="row">Postal address</th><td><span class="fill">____________________</span> <span class="tbc">[TO BE CONFIRMED]</span></td></tr>
+        </tbody>
+      </table>
+
+      <p>No contact details are invented in this draft. Add real ones only when a real operator exists.</p>
+    </section>
+
+  </main>
+</div>
+
+<footer class="policy-foot">
+  <div class="foot-inner">
+    <p><strong>Coursework draft — not legal advice.</strong> Written for the IMS552 Foodle project. Not reviewed by a lawyer. A qualified person must review this page before any real business uses it.</p>
+    <p>Foodle is a local demo build. It is not hosted and not offered for sale. Any blank or <span class="tbc">[TO BE CONFIRMED]</span> marker is a gap, not a clause.</p>
+    <a class="top-link" href="#main">Back to the top</a>
+  </div>
+</footer>
+
+</body>
+</html>

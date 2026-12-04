@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PDF menu reader — test bench</title>
+<style>
+  :root { color-scheme: dark; }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; min-height: 100vh; padding: 32px 20px;
+    background: #0f1115; color: #e6e8ee;
+    font: 14px/1.5 ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    display: flex; flex-direction: column; align-items: center; gap: 18px;
+  }
+  .box {
+    width: min(760px, 100%);
+    background: #171a21; border: 1px solid #262b36; border-radius: 12px;
+    padding: 22px; box-shadow: 0 12px 32px rgba(0,0,0,.45);
+  }
+  h1 { margin: 0 0 4px; font-size: 18px; letter-spacing: -.01em; }
+  p.hint { margin: 0 0 16px; color: #8b93a5; font-size: 12.5px; }
+  .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+  input[type=file] {
+    flex: 1 1 320px; min-width: 0; padding: 9px 10px;
+    background: #0f1218; color: #cfd5e3;
+    border: 1px solid #2c3341; border-radius: 8px; font: inherit;
+  }
+  input[type=file]::file-selector-button {
+    background: #232a36; color: #cfd5e3; border: 1px solid #333c4c;
+    border-radius: 6px; padding: 5px 10px; margin-right: 10px; cursor: pointer;
+    font: inherit;
+  }
+  button {
+    padding: 10px 18px; border: 0; border-radius: 8px; cursor: pointer;
+    background: #e8b34b; color: #241a04; font: 600 13.5px/1 inherit;
+    letter-spacing: .01em;
+  }
+  button:disabled { background: #3a4152; color: #7d8698; cursor: not-allowed; }
+  .bar { height: 6px; margin-top: 16px; background: #0d1015; border-radius: 99px; overflow: hidden; }
+  .bar > i { display: block; height: 100%; width: 0; background: linear-gradient(90deg,#e8b34b,#f3d18a); transition: width .18s ease; }
+  #progress { margin-top: 8px; color: #97a0b3; font-size: 12.5px; font-variant-numeric: tabular-nums; min-height: 18px; }
+  #progress.err { color: #ff8b7d; }
+  pre {
+    margin: 16px 0 0; padding: 14px; max-height: 56vh; overflow: auto;
+    background: #0b0e13; border: 1px solid #232937; border-radius: 9px;
+    font: 12.5px/1.55 ui-monospace, SFMono-Regular, Consolas, monospace;
+    color: #b9e6c6; white-space: pre-wrap; word-break: break-word;
+  }
+  .meta { margin-top: 10px; color: #7b849a; font-size: 12px; font-variant-numeric: tabular-nums; }
+</style>
+</head>
+<body>
+  <div class="box">
+    <h1>PDF menu reader</h1>
+    <p class="hint">Text-layer PDFs are read directly; scanned pages fall back to OCR. Nothing leaves the browser.</p>
+    <div class="row">
+      <input id="file" type="file" accept="application/pdf,.pdf">
+      <button id="go">Extract menu</button>
+    </div>
+    <div class="bar"><i id="fill"></i></div>
+    <div id="progress">Ready.</div>
+    <div id="meta" class="meta"></div>
+    <pre id="out">{}</pre>
+  </div>
+
+<script type="module">
+import { extractMenuFromPdf } from './pdf-ocr.js';
+
+const $ = (id) => document.getElementById(id);
+const fileInput = $('file');
+const go = $('go');
+const fill = $('fill');
+const progress = $('progress');
+const meta = $('meta');
+const out = $('out');
+
+function setProgress({ stage, page, pages, pct }) {
+  fill.style.width = Math.min(100, Math.max(0, pct)) + '%';
+  const label = stage === 'ocr' ? 'OCR' : stage === 'read' ? 'Reading' : 'Parsing';
+  progress.textContent = `${label}${pages ? ` — page ${page || 0}/${pages}` : ''} — ${Math.round(pct)}%`;
+  progress.classList.remove('err');
+}
+
+async function run() {
+  const file = fileInput.files?.[0];
+  if (!file) {
+    progress.textContent = 'Choose a PDF first.';
+    progress.classList.add('err');
+    return;
+  }
+  go.disabled = true;
+  out.textContent = '{}';
+  meta.textContent = '';
+  const started = performance.now();
+  try {
+    const result = await extractMenuFromPdf(file, { onProgress: setProgress });
+    const elapsed = ((performance.now() - started) / 1000).toFixed(1);
+    out.textContent = JSON.stringify(result, null, 2);
+    meta.textContent = `${result.items.length} items · ${result.pages} pages · OCR ${result.usedOcr ? 'used' : 'not needed'} · ${elapsed}s`;
+    progress.textContent = `Done in ${elapsed}s`;
+    fill.style.width = '100%';
+  } catch (err) {
+    progress.textContent = 'Error: ' + (err && err.message ? err.message : String(err));
+    progress.classList.add('err');
+    out.textContent = JSON.stringify({ error: String(err && err.message ? err.message : err) }, null, 2);
+  } finally {
+    go.disabled = false;
+  }
+}
+
+go.addEventListener('click', run);
+fileInput.addEventListener('change', () => {
+  const f = fileInput.files?.[0];
+  progress.textContent = f ? `${f.name} — ${(f.size / 1024).toFixed(0)} KB` : 'Ready.';
+  progress.classList.remove('err');
+  fill.style.width = '0%';
+});
+</script>
+</body>
+</html>

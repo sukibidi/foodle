@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" role="img" aria-label="Foodle">
+  <title>Foodle</title>
+  <!-- A cup in a rounded tile. The shapes are deliberately fat and few: a thin
+       saucer line and hairline steam turn to mush at 16px, which is where a
+       favicon spends most of its life. -->
+  <defs>
+    <linearGradient id="f" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#e06a58"/>
+      <stop offset="1" stop-color="#9e4444"/>
+    </linearGradient>
+  </defs>
+  <rect width="32" height="32" rx="8" fill="url(#f)"/>
+  <!-- handle: a thick loop, clear of the cup body -->
+  <path d="M22.4 13.6h1.2a3.5 3.5 0 0 1 0 7h-1.2"
+        fill="none" stroke="#fff" stroke-width="2.8" stroke-linecap="round"/>
+  <!-- cup: one solid mass with a flat top, so it reads as a cup and not a blob -->
+  <path d="M7.4 11.6h15v6a5.4 5.4 0 0 1-5.4 5.4h-4.2a5.4 5.4 0 0 1-5.4-5.4z"
+        fill="#fff"/>
+  <!-- saucer: a short thick bar, read as a base rather than a hairline. The gap
+       above it is wide enough that the two shapes stay separate at 16px. -->
+  <rect x="5.8" y="25.8" width="18.4" height="3" rx="1.5" fill="#fff"/>
+</svg>

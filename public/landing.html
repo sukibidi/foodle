@@ -1,0 +1,569 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Foodle · QR dine in for Malaysian cafes</title>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/logo.svg">
+<meta name="description" content="Foodle gives a cafe a table QR menu, a kitchen board, bills and stock in one small system.">
+<style>
+  :root {
+    --paper: #fff7ee;
+    --panel: #ffffff;
+    --ink: #38221e;
+    --ink-soft: #6b4d45;
+    --line: #ecd5c7;
+    --primary: #a14646;
+    --coral: #da6556;
+    --apricot: #eb895b;
+    --gold: #fdb773;
+    --focus: #813636;
+    --radius: 12px;
+    --serif: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+    --sans: -apple-system, "Segoe UI", system-ui, Roboto, sans-serif;
+    --mono: ui-monospace, "Cascadia Mono", Consolas, monospace;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } * { transition: none !important; } }
+  body {
+    margin: 0;
+    background: var(--paper);
+    color: var(--ink);
+    font: 16px/1.6 var(--sans);
+    -webkit-font-smoothing: antialiased;
+  }
+  a { color: var(--primary); text-decoration-thickness: 1px; text-underline-offset: 2px; }
+  a:hover { color: var(--focus); }
+  :focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; border-radius: 4px; }
+  h1, h2, h3 { font-family: var(--serif); font-weight: 600; letter-spacing: -0.015em; line-height: 1.15; margin: 0; text-wrap: balance; }
+  h1 { font-size: clamp(2rem, 4.4vw, 3.1rem); }
+  h2 { font-size: clamp(1.3rem, 2.4vw, 1.7rem); }
+  p { margin: 0; }
+  .kicker {
+    font-family: var(--mono); font-size: 11px; letter-spacing: 0.14em;
+    text-transform: uppercase; color: var(--ink-soft);
+  }
+
+  /* ---------- shell ---------- */
+  .top {
+    display: flex; align-items: center; gap: 18px;
+    padding: 18px clamp(18px, 4vw, 44px);
+    border-bottom: 1px solid var(--line);
+  }
+  .wordmark {
+    display: inline-flex; align-items: center; gap: 9px;
+    font-family: var(--serif); font-size: 21px; font-weight: 700;
+    color: var(--ink); text-decoration: none; letter-spacing: -0.02em;
+  }
+  .wordmark img { display: block; border-radius: 8px; }
+  .wordmark b { color: var(--primary); }
+  .top nav { margin-left: auto; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .top nav a {
+    font-size: 14px; color: var(--ink-soft); text-decoration: none;
+    padding: 8px 10px; border-radius: 8px;
+  }
+  .top nav a:hover { background: #fdeee0; color: var(--primary); }
+  .top nav a.cta {
+    background: var(--primary); color: #fff; font-weight: 600; padding: 9px 16px;
+  }
+  .top nav a.cta:hover { background: var(--focus); color: #fff; }
+
+  .layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1.05fr) minmax(380px, 0.95fr);
+    gap: clamp(24px, 4vw, 64px);
+    max-width: 1240px;
+    margin: 0 auto;
+    padding: clamp(28px, 5vw, 64px) clamp(18px, 4vw, 44px) 72px;
+    align-items: start;
+  }
+  @media (max-width: 1024px) {
+    .layout { grid-template-columns: minmax(0, 1fr) minmax(330px, 0.85fr); gap: 28px; }
+  }
+  /* below this the story column gets too narrow to read, so stack instead */
+  @media (max-width: 860px) {
+    .layout { grid-template-columns: 1fr; gap: 30px; }
+    .side { order: -1; position: static; }
+  }
+
+  /* ---------- story column ---------- */
+  .story > * + * { margin-top: 20px; }
+  .story h1 em { font-style: normal; color: var(--primary); }
+  .lede { font-size: 17px; color: var(--ink-soft); max-width: 46ch; }
+
+  .cafe-wrap {
+    margin-bottom: 26px;
+    border-radius: var(--radius);
+    border: 1px solid var(--line);
+    background:
+      radial-gradient(120% 90% at 50% 0%, #fffaf3 0%, #f6ecdf 55%, #efe2d2 100%);
+    overflow: hidden;
+  }
+  .cafe-stage {
+    position: relative;
+    width: 100%;
+    height: clamp(240px, 34vw, 400px);
+    cursor: grab;
+    touch-action: pan-y;
+  }
+  .cafe-stage:active { cursor: grabbing; }
+  .cafe-stage canvas { display: block; width: 100%; height: 100%; }
+  /* shown only if WebGL cannot start, so the slot is never an empty box */
+  .cafe-stage.cafe-fallback {
+    background:
+      radial-gradient(60% 60% at 30% 30%, #f0d8bf 0%, transparent 70%),
+      radial-gradient(50% 50% at 72% 60%, #d9c3a8 0%, transparent 70%),
+      linear-gradient(160deg, #fbf4ea, #efe2d2);
+  }
+  .cafe-caption {
+    margin: 0;
+    padding: 9px 14px 11px;
+    font-size: 11.5px;
+    letter-spacing: .04em;
+    color: var(--ink-soft);
+    border-top: 1px solid var(--line);
+    background: #fffdfa;
+  }
+
+  .steps { border-top: 1px solid var(--line); margin-top: 32px; }
+  .step-row {
+    display: grid; grid-template-columns: 42px 1fr; gap: 14px;
+    padding: 18px 0; border-bottom: 1px solid var(--line);
+  }
+  .step-row .n {
+    font-family: var(--mono); font-size: 12px; color: var(--primary);
+    padding-top: 3px;
+  }
+  .step-row h3 { font-size: 17px; margin-bottom: 3px; }
+  .step-row p { font-size: 14.5px; color: var(--ink-soft); }
+
+  .roles { margin-top: 32px; }
+  .roles table { width: 100%; border-collapse: collapse; font-size: 14.5px; }
+  .roles th, .roles td { text-align: left; padding: 10px 0; border-bottom: 1px solid var(--line); vertical-align: top; }
+  .roles th { font-family: var(--mono); font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink-soft); font-weight: 500; }
+  .roles td:first-child { font-weight: 600; white-space: nowrap; padding-right: 18px; }
+  .roles td:last-child { color: var(--ink-soft); }
+
+  .note {
+    margin-top: 28px; padding: 14px 16px;
+    background: #fdeee0; border: 1px solid var(--line); border-radius: var(--radius);
+    font-size: 13.5px; color: var(--ink-soft);
+  }
+  .note b { color: var(--ink); }
+
+  /* ---------- auth column ---------- */
+  .side { position: sticky; top: 22px; }
+  .card {
+    background: var(--panel); border: 1px solid var(--line);
+    border-radius: var(--radius); padding: clamp(18px, 3vw, 26px);
+    box-shadow: 0 1px 2px rgba(56, 34, 30, 0.04);
+  }
+  .card + .card { margin-top: 14px; }
+  .card h2 { font-size: 20px; }
+  .card .sub { font-size: 13.5px; color: var(--ink-soft); margin-top: 4px; }
+
+  .switch {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 4px;
+    background: #fdeee0; border: 1px solid var(--line); border-radius: 9px;
+    padding: 3px; margin: 16px 0 18px;
+  }
+  .switch button {
+    font: inherit; font-size: 13.5px; font-weight: 600; cursor: pointer;
+    padding: 8px; border: 0; border-radius: 7px; background: none; color: var(--ink-soft);
+  }
+  .switch button[aria-selected="true"] { background: var(--panel); color: var(--primary); box-shadow: 0 1px 2px rgba(56,34,30,0.08); }
+
+  form { display: grid; gap: 12px; }
+  .field { display: grid; gap: 5px; }
+  .field label { font-size: 12.5px; font-weight: 600; color: var(--ink-soft); }
+  .field input {
+    font: inherit; font-size: 15px; padding: 10px 12px;
+    border: 1px solid var(--line); border-radius: 8px;
+    background: #fffdfa; color: var(--ink); width: 100%;
+  }
+  .field input:focus { border-color: var(--apricot); background: #fff; }
+  .field small { font-size: 12px; color: var(--ink-soft); }
+  .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  @media (max-width: 460px) { .pair { grid-template-columns: 1fr; } }
+
+  .check { display: grid; grid-template-columns: 18px 1fr; gap: 9px; align-items: start; font-size: 13px; color: var(--ink-soft); }
+  .check input { width: 16px; height: 16px; margin-top: 2px; accent-color: var(--primary); }
+
+  .btn {
+    font: inherit; font-weight: 600; font-size: 15px; cursor: pointer;
+    border: 1px solid var(--primary); background: var(--primary); color: #fff;
+    padding: 11px 18px; border-radius: 8px; width: 100%;
+  }
+  .btn:hover { background: var(--focus); border-color: var(--focus); }
+  .btn[disabled] { opacity: 0.6; cursor: progress; }
+  .btn.ghost { background: none; color: var(--primary); }
+  .btn.ghost:hover { background: #fdeee0; }
+
+  .msg { font-size: 13px; padding: 9px 11px; border-radius: 8px; display: none; }
+  .msg.show { display: block; }
+  .msg.err { background: #fdeaea; color: #8c2f2f; border: 1px solid #f3c9c9; }
+  .msg.ok { background: #eef7ef; color: #2c6b3f; border: 1px solid #cbe6d2; }
+
+  .fine { font-size: 12px; color: var(--ink-soft); text-align: center; margin-top: 12px; }
+  .panes[hidden] { display: none; }
+
+  .demo-box { border-top: 1px dashed var(--line); margin-top: 16px; padding-top: 14px; }
+  .demo-box p { font-size: 12.5px; color: var(--ink-soft); }
+  .demo-creds { display: grid; gap: 6px; margin-top: 10px; }
+  .demo-creds button {
+    font: inherit; font-size: 12.5px; text-align: left; cursor: pointer;
+    background: #fffdfa; border: 1px solid var(--line); border-radius: 8px;
+    padding: 8px 10px; color: var(--ink); display: flex; justify-content: space-between; gap: 10px;
+  }
+  .demo-creds button:hover { border-color: var(--apricot); background: #fff; }
+  .demo-creds code { font-family: var(--mono); font-size: 11.5px; color: var(--ink-soft); }
+
+  .trust { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 16px; text-align: center; }
+  .trust div { border: 1px solid var(--line); border-radius: 8px; padding: 9px 6px; background: #fffdfa; }
+  .trust b { display: block; font-family: var(--serif); font-size: 19px; }
+  .trust span { font-size: 11px; color: var(--ink-soft); }
+
+  footer {
+    border-top: 1px solid var(--line);
+    padding: 26px clamp(18px, 4vw, 44px) 40px;
+    display: flex; flex-wrap: wrap; gap: 8px 22px; align-items: baseline;
+    font-size: 13px; color: var(--ink-soft);
+  }
+  footer nav { display: flex; flex-wrap: wrap; gap: 8px 18px; }
+  footer a { color: var(--ink-soft); }
+  footer .spacer { margin-left: auto; }
+
+  .skip {
+    position: absolute; left: -9999px; top: 0; background: var(--panel);
+    padding: 10px 14px; border-radius: 8px; z-index: 5;
+  }
+  .skip:focus { left: 12px; top: 12px; }
+</style>
+<link rel="stylesheet" href="/pos-public.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="top">
+  <a class="wordmark" href="/">
+    <img src="/logo.svg" alt="" width="30" height="30">
+    <span>Foodle</span>
+  </a>
+  <nav aria-label="Main">
+    <a href="/manual">Manual</a>
+    <a href="/policy">Terms and privacy</a>
+    <a href="/staff">Staff sign in</a>
+    <a class="cta" href="#register" data-open="register">Register a business</a>
+  </nav>
+</header>
+
+<div class="layout" id="main">
+
+  <!-- ---------------------------------------------------------------- story -->
+  <main class="story">
+    <div class="cafe-wrap">
+      <div class="cafe-stage" id="cafe-stage" role="img" aria-label="Illustrated 3D cafe interior"></div>
+      <p class="cafe-caption">A small kopitiam, drawn in three dimensions. Drag to turn it.</p>
+    </div>
+
+    <p class="kicker">QR dine in · Malaysia</p>
+    <h1>One small system for a cafe that is <em>already busy</em>.</h1>
+    <p class="lede">
+      Foodle gives each table a QR code, gives the kitchen a ticket board, and gives
+      the owner the bills and the stock in one place. No card machine, no printer,
+      no new hardware. A phone, a browser and your own network.
+    </p>
+
+    <div class="steps">
+      <div class="step-row">
+        <div class="n">01</div>
+        <div><h3>Print a card for each table</h3><p>Staff create the table, Foodle makes the QR, you print it once and put it on the table. The card stays valid.</p></div>
+      </div>
+      <div class="step-row">
+        <div class="n">02</div>
+        <div><h3>Guest scans and orders</h3><p>The menu opens on their own phone with photos, prices and required choices. No app, no account, no waiting for a waiter.</p></div>
+      </div>
+      <div class="step-row">
+        <div class="n">03</div>
+        <div><h3>Kitchen moves the ticket</h3><p>New, preparing, ready, served. The guest sees the same state on the tracker, so nobody has to shout across the room.</p></div>
+      </div>
+      <div class="step-row">
+        <div class="n">04</div>
+        <div><h3>Staff bill and settle</h3><p>One bill covers the whole table session. Cash or QR is confirmed by a person, and the report counts only confirmed money.</p></div>
+      </div>
+      <div class="step-row">
+        <div class="n">05</div>
+        <div><h3>Stock is topped up as it arrives</h3><p>A delivery is recorded by whoever received it. Low stock is flagged, sold out items leave the guest menu, and every change is logged.</p></div>
+      </div>
+    </div>
+
+    <section class="roles" aria-labelledby="roles-h">
+      <h2 id="roles-h">Who sees what</h2>
+      <table>
+        <thead><tr><th scope="col">Role</th><th scope="col">In Foodle</th></tr></thead>
+        <tbody>
+          <tr><td>Guest</td><td>Menu, cart, order tracking and a bill request. No login and no staff screens.</td></tr>
+          <tr><td>Staff</td><td>Kitchen board, table list, table QR cards, unpaid bills, cash drawer, menu items, stock.</td></tr>
+          <tr><td>Cafe admin</td><td>Everything above, plus staff accounts, menus, products and reports.</td></tr>
+          <tr><td>Platform owner</td><td>Which cafes are active. No access to a cafe's money.</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <div class="note">
+      <b>This is a coursework build for IMS552.</b> It runs on one machine over your
+      own Wi-Fi for a demo. It is not a public service, it does not process cards, and
+      the 10% service charge and 6% SST in the sample data are prototype assumptions,
+      not tax advice. Read the <a href="/manual">manual</a> before you present it.
+    </div>
+  </main>
+
+  <!-- ----------------------------------------------------------------- side -->
+  <aside class="side" id="register" aria-labelledby="auth-h">
+    <div class="card">
+      <h2 id="auth-h">Sign in</h2>
+      <p class="sub">Staff and cafe admins use the same account system. Guests do not need one.</p>
+
+      <div class="switch" role="tablist" aria-label="Sign in or register">
+        <button role="tab" id="tab-in" aria-selected="true" aria-controls="pane-in">Sign in</button>
+        <button role="tab" id="tab-up" aria-selected="false" aria-controls="pane-up">Register business</button>
+      </div>
+
+      <!-- sign in -->
+      <div class="panes" id="pane-in" role="tabpanel" aria-labelledby="tab-in">
+        <form id="form-in" novalidate>
+          <div class="field">
+            <label for="in-email">Work email</label>
+            <input id="in-email" name="email" type="email" autocomplete="username" required placeholder="you@cafe.com">
+          </div>
+          <div class="field">
+            <label for="in-pass">Password</label>
+            <input id="in-pass" name="password" type="password" autocomplete="current-password" required minlength="8" placeholder="At least 8 characters">
+          </div>
+          <div class="msg" id="in-msg" role="alert"></div>
+          <button class="btn" type="submit" id="in-go">Sign in</button>
+        </form>
+
+        <div class="demo-box">
+          <p>Sample accounts in the demo database. The password is the same for all of them.</p>
+          <div class="demo-creds">
+            <button type="button" data-fill="staff@foodle.test" data-note="Staff · Kuali Kopitiam">
+              <span>Staff</span><code>staff@foodle.test</code>
+            </button>
+            <button type="button" data-fill="admin@foodle.test" data-note="Cafe admin · Kuali Kopitiam">
+              <span>Cafe admin</span><code>admin@foodle.test</code>
+            </button>
+            <button type="button" data-fill="owner@foodle.test" data-note="Platform owner">
+              <span>Platform owner</span><code>owner@foodle.test</code>
+            </button>
+          </div>
+          <p style="margin-top:10px">Password <code>foodle123</code>. Tap a row to fill the form.</p>
+        </div>
+      </div>
+
+      <!-- register -->
+      <div class="panes" id="pane-up" role="tabpanel" aria-labelledby="tab-up" hidden>
+        <form id="form-up" novalidate>
+          <div class="field">
+            <label for="up-business">Business name</label>
+            <input id="up-business" name="businessName" required maxlength="80" placeholder="Kedai Kopi Sinar">
+          </div>
+          <div class="pair">
+            <div class="field">
+              <label for="up-branch">First branch</label>
+              <input id="up-branch" name="branchName" required maxlength="60" placeholder="Shah Alam">
+            </div>
+            <div class="field">
+              <label for="up-name">Your name</label>
+              <input id="up-name" name="adminName" required maxlength="60" autocomplete="name" placeholder="Nur Aisyah">
+            </div>
+          </div>
+          <div class="field">
+            <label for="up-email">Work email</label>
+            <input id="up-email" name="email" type="email" required autocomplete="username" placeholder="owner@cafe.com">
+          </div>
+          <div class="field">
+            <label for="up-pass">Password</label>
+            <input id="up-pass" name="password" type="password" required minlength="8" autocomplete="new-password" placeholder="At least 8 characters">
+            <small>Eight characters or more. You will be the first cafe admin.</small>
+          </div>
+          <div class="check">
+            <input id="up-terms" name="acceptTerms" type="checkbox" required>
+            <label for="up-terms">I accept the <a href="/policy#terms">terms of service</a> and the <a href="/policy#privacy">privacy policy</a>.</label>
+          </div>
+          <div class="msg" id="up-msg" role="alert"></div>
+          <button class="btn" type="submit" id="up-go">Create the cafe</button>
+        </form>
+        <p class="fine">You can add staff, tables and a menu after you sign in.</p>
+      </div>
+
+      <div class="trust" aria-label="Sample data">
+        <div><b id="cafes">—</b><span>cafes</span></div>
+        <div><b id="branches">—</b><span>branches</span></div>
+        <div><b id="products">—</b><span>menu items</span></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2 style="font-size:17px">Just want to order?</h2>
+      <p class="sub">Open a sample table and try the guest side. Nothing to sign in.</p>
+      <a class="btn ghost" style="display:block;text-align:center;margin-top:14px;text-decoration:none" href="/order">Open the guest menu</a>
+    </div>
+  </aside>
+</div>
+
+<footer>
+  <span>Foodle · IMS552 coursework build</span>
+  <nav aria-label="Footer">
+    <a href="/manual">User manual</a>
+    <a href="/policy#terms">Terms of service</a>
+    <a href="/policy#privacy">Privacy policy</a>
+    <a href="/order">Guest menu</a>
+    <a href="/staff">Staff</a>
+    <a href="/admin">Cafe admin</a>
+  </nav>
+  <span class="spacer"></span>
+</footer>
+
+<script>
+const $ = (s, r = document) => r.querySelector(s);
+const show = (el, text, kind) => {
+  el.textContent = text || "";
+  el.className = "msg" + (text ? " show " + kind : "");
+};
+
+/* tab switching between sign in and register */
+const tabs = [
+  [$("#tab-in"), $("#pane-in")],
+  [$("#tab-up"), $("#pane-up")],
+];
+const pick = (index) => {
+  tabs.forEach(([tab, pane], i) => {
+    const on = i === index;
+    tab.setAttribute("aria-selected", String(on));
+    pane.hidden = !on;
+  });
+  if (index === 1) $("#up-business").focus({ preventScroll: true });
+};
+tabs.forEach(([tab], i) => tab.addEventListener("click", () => pick(i)));
+if (location.hash === "#register") pick(1);
+document.querySelectorAll("[data-open]").forEach((link) => {
+  link.addEventListener("click", (event) => {
+    if (link.dataset.open !== "register") return;
+    event.preventDefault();
+    pick(1);
+    $("#form-up").closest(".card").scrollIntoView({ block: "center", behavior: "smooth" });
+  });
+});
+
+/* fill a sample account */
+document.querySelectorAll("[data-fill]").forEach((button) => {
+  button.addEventListener("click", () => {
+    pick(0);
+    $("#in-email").value = button.dataset.fill;
+    $("#in-pass").value = "foodle123";
+    show($("#in-msg"), "Filled " + button.dataset.note + ". Press Sign in.", "ok");
+    $("#in-go").focus();
+  });
+});
+
+async function post(url, body) {
+  const res = await fetch(url, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(body),
+    signal: AbortSignal.timeout(12000),
+  });
+  let data = null;
+  try { data = await res.json(); } catch { data = {}; }
+  if (!res.ok) throw new Error(data.error || res.status + " " + res.statusText);
+  return data;
+}
+
+/* sign in */
+$("#form-in").addEventListener("submit", async (event) => {
+  event.preventDefault();
+  const button = $("#in-go");
+  const email = $("#in-email").value.trim();
+  const password = $("#in-pass").value;
+  const box = $("#in-msg");
+  if (!email || password.length < 8) return show(box, "Enter your email and a password of 8 characters or more.", "err");
+  button.disabled = true;
+  try {
+    const result = await post("/api/public/login", { email, password });
+    // Hand the session to the operator page. Each entry keeps its own key, so
+    // signing in here does not disturb a staff or admin session already open.
+    const entry = result.role === "platform_owner" ? "platform" : result.role === "admin" ? "admin" : "staff";
+    sessionStorage.setItem(`foodle.${entry}.token`, result.token);
+    sessionStorage.setItem(`foodle.${entry}.user`, JSON.stringify(result.user));
+    sessionStorage.removeItem(`foodle.${entry}.branch`);
+    show(box, "Welcome back, " + result.name + ". Opening the " + entry + " page…", "ok");
+    location.assign(result.redirect);
+  } catch (error) {
+    show(box, error.message, "err");
+    button.disabled = false;
+  }
+});
+
+/* register a business */
+$("#form-up").addEventListener("submit", async (event) => {
+  event.preventDefault();
+  const button = $("#up-go");
+  const box = $("#up-msg");
+  const payload = {
+    businessName: $("#up-business").value.trim(),
+    branchName: $("#up-branch").value.trim(),
+    adminName: $("#up-name").value.trim(),
+    email: $("#up-email").value.trim(),
+    password: $("#up-pass").value,
+    acceptTerms: $("#up-terms").checked,
+  };
+  if (!payload.businessName || !payload.branchName || !payload.adminName) return show(box, "Fill in the business, branch and your own name.", "err");
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(payload.email)) return show(box, "Enter a valid email address.", "err");
+  if (payload.password.length < 8) return show(box, "Use a password of at least 8 characters.", "err");
+  if (!payload.acceptTerms) return show(box, "Tick the box to accept the terms and the privacy policy.", "err");
+
+  button.disabled = true;
+  try {
+    const result = await post("/api/signup", payload);
+    show(box, result.tenant.name + " is ready. Signing you in…", "ok");
+    const login = await post("/api/public/login", { email: payload.email, password: payload.password });
+    sessionStorage.setItem("foodle.admin.token", login.token);
+    sessionStorage.setItem("foodle.admin.user", JSON.stringify(login.user));
+    sessionStorage.removeItem("foodle.admin.branch");
+    setTimeout(() => location.assign(login.redirect), 700);
+  } catch (error) {
+    show(box, error.message, "err");
+    button.disabled = false;
+  }
+});
+
+/* live counts, so the landing page never drifts from the demo data */
+fetch("/api/public/summary", { signal: AbortSignal.timeout(6000) })
+  .then((res) => (res.ok ? res.json() : null))
+  .then((data) => {
+    if (!data) return;
+    $("#cafes").textContent = data.cafes;
+    $("#branches").textContent = data.branches;
+    $("#products").textContent = data.products;
+  })
+  .catch(() => {});
+</script>
+
+<!-- The 3D cafe is progressive: if WebGL or the module fails, the gradient
+     stays and the rest of the page is untouched. -->
+<script type="module">
+  const stage = document.getElementById("cafe-stage");
+  if (stage) {
+    import("/cafe.js")
+      .then(({ mountCafe }) => {
+        const scene = mountCafe(stage);
+        if (!scene) stage.classList.add("cafe-fallback");
+      })
+      .catch(() => stage.classList.add("cafe-fallback"));
+  }
+</script>
+</body>
+</html>

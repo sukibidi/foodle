@@ -1,0 +1,5 @@
+.work .order-context{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:16px;border-bottom:1px solid var(--line)}
+.order-context strong,.order-context .workspace-kicker{display:block}.order-context strong{font-size:clamp(16px,3vw,22px)}
+.table-badge{align-self:center;padding:8px 10px;border:1px solid var(--line);background:var(--wash);font:12px var(--mono)}
+.work #menu-search{margin:4px 0 10px;min-height:44px}.work .menu-cats a{display:inline-flex;align-items:center;min-height:44px}.work [hidden]{display:none!important}
+@media(max-width:850px){.work .prod [data-add],.work .cart-rail button{min-height:44px}}

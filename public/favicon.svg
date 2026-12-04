@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" role="img" aria-label="Foodle">
+  <title>Foodle</title>
+  <!-- Favicon only. A 16px tile is about 16 device pixels wide, which is not
+       enough to draw a cup with a handle and a saucer: the gaps close up and the
+       mark turns into a white blob. A font outline is no better, its serifs and
+       thin strokes blur together. So the mark here is a drawn F made of three
+       fat rectangles, which survives pixel snapping. logo.svg carries the cup
+       wherever the mark is drawn 24px or larger. -->
+  <rect width="16" height="16" rx="4" fill="#b8493f"/>
+  <g fill="#fff">
+    <rect x="4.2" y="3.4" width="2.6" height="9.2" rx="0.5"/>
+    <rect x="6.4" y="3.4" width="5" height="2.5" rx="0.5"/>
+    <rect x="6.4" y="6.9" width="3.9" height="2.4" rx="0.5"/>
+  </g>
+</svg>
