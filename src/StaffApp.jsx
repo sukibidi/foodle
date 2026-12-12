@@ -303,7 +303,7 @@ function UnpaidBills({ session, branch }) {
   const paid = (data || []).filter((bill) => bill.status === 'settled');
 
   const table = (rows, withPay) => (
-    <table>
+    <table className="staff-bills-table">
       <thead>
         <tr>
           <th>Bill</th><th>Table</th><th className="num">Total</th><th>Status</th>

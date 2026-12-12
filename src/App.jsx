@@ -196,7 +196,10 @@ export default function App() {
       ) : null}
 
       <div className="pos-main">
-        <header className="workspace-head pos-head">
+        {guest ? <header className="guest-header">
+          <a className="guest-home" href="/" aria-label="Foodle home"><img src="/logo.svg" alt="" width="28" height="28" />Foodle</a>
+          <nav aria-label="Guest navigation"><a href="/manual">How it works</a></nav>
+        </header> : <header className="workspace-head pos-head">
           <div className="pos-head-row">
             <div>
               <h1 className="pos-title">{heading}</h1>
@@ -215,7 +218,7 @@ export default function App() {
               <strong id="workspace-label">{tab || NAMES[view]}</strong>
             </div>
           </div>
-        </header>
+        </header>}
 
         <div className="workspace-shell pos-shell">
           <main id="app" data-view={view}>{body}</main>

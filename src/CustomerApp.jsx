@@ -16,6 +16,22 @@ export default function CustomerApp({ token, onTableChange }) {
   const [tracker, setTracker] = useState(null);
   const [busy, setBusy] = useState(false);
   const [loadingMenu, setLoadingMenu] = useState(false);
+  const cartRail = useRef(null);
+  const [cartInView, setCartInView] = useState(true);
+
+  useEffect(() => {
+    if (!menu || !cartRail.current) return;
+    const observer = new IntersectionObserver(([entry]) => setCartInView(entry.isIntersecting));
+    observer.observe(cartRail.current);
+    return () => observer.disconnect();
+  }, [menu]);
+
+  const leaveTable = () => {
+    if (cart.length && !window.confirm('Leave this table and discard your cart?')) return;
+    onTableChange('');
+    // Drop the QR query and start a fresh guest view; never log out an operator.
+    location.replace('/order');
+  };
 
   const open = async (value) => {
     const wanted = (value || '').trim();
@@ -110,12 +126,12 @@ export default function CustomerApp({ token, onTableChange }) {
   const hero = menu ? (
     <div className="card hero-strip">
       <div className="hero-strip-who">
-        <Kicker>Ordering at</Kicker>
+        <Kicker>Ordering as a guest at</Kicker>
         <strong>{menu.tenant.name} · {menu.branch.name}</strong>
       </div>
       <span className="table-badge">Dine-in · Table {menu.table.label}</span>
-      <button className="btn ghost sm" type="button" onClick={() => { setMenu(null); setCart([]); setError(''); onTableChange(''); }}>
-        Change table
+      <button className="btn ghost sm guest-leave" type="button" disabled={busy} onClick={leaveTable}>
+        Leave table
       </button>
     </div>
   ) : (
@@ -238,7 +254,7 @@ export default function CustomerApp({ token, onTableChange }) {
               {!menu.products.some(visible) ? <Empty>No items match your search.</Empty> : null}
             </section>
 
-            <aside id="cart-rail" className="cart-rail" aria-label="Your cart">
+            <aside id="cart-rail" className="cart-rail" aria-label="Your cart" ref={cartRail} tabIndex={-1}>
               {cart.length ? (
                 <div className="totals">
                   <div className="cart-title">Your cart</div>
@@ -283,19 +299,24 @@ export default function CustomerApp({ token, onTableChange }) {
               ) : <Empty>Your cart is empty. Choose an item from the menu.</Empty>}
             </aside>
           </div>
-          {cart.length ? (
-            <button
-              type="button"
-              className="bag-shortcut"
-              onClick={() => document.getElementById('cart-rail')?.scrollIntoView()}
-            >
-              View cart ({cart.reduce((count, line) => count + line.qty, 0)}) · {fmt(totals.total)}
-            </button>
-          ) : null}
         </div>
       ) : (
         <div className="phone"><div className="body"><Empty>No table open yet.</Empty></div></div>
       )}
+
+      {menu && cart.length && !cartInView && !customize && !tracker ? (
+        <button
+          type="button"
+          className="bag-shortcut"
+          aria-controls="cart-rail"
+          onClick={() => {
+            cartRail.current?.focus({ preventScroll: true });
+            cartRail.current?.scrollIntoView({ block: 'start' });
+          }}
+        >
+          View cart ({cart.reduce((count, line) => count + line.qty, 0)}) · {fmt(totals.total)}
+        </button>
+      ) : null}
 
       {customize ? (
         <Customizer

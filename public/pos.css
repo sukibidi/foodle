@@ -1584,6 +1584,49 @@ label.opt:hover, .opt:hover { background: var(--pos-surface-2); }
 
 .table-wrap { overflow-x: auto; border-radius: var(--pos-radius-sm); }
 
+@media (max-width: 560px) {
+  .work .pos-shell :is(.staff-bills-table, .stock-table) {
+    table-layout: fixed;
+    min-width: 0;
+    width: 100%;
+  }
+  .work .pos-shell :is(.staff-bills-table, .stock-table) :is(th, td) {
+    padding: 8px 3px;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+  .work .pos-shell :is(.staff-bills-table, .stock-table) :is(th, td):last-child {
+    width: 84px;
+  }
+  .work .pos-shell :is(.staff-bills-table, .stock-table) th {
+    font-size: 10px;
+    letter-spacing: .02em;
+  }
+  .work .pos-shell .staff-bills-table th:nth-child(3) { width: 54px; }
+  .work .pos-shell .staff-bills-table .pill {
+    padding-inline: 4px;
+    white-space: normal;
+  }
+  .work .pos-shell .floor-tile .btn { min-height: 44px; }
+  .work .pos-shell :is(.staff-bills-table, .stock-table) .btn {
+    width: 100%;
+    min-height: 44px;
+    padding-inline: 4px;
+    white-space: normal;
+  }
+  .work .pos-shell .stock-actions {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .work .pos-shell .stock-actions :is(input, select) {
+    box-sizing: border-box;
+    min-width: 0;
+    width: 100%;
+    min-height: 44px;
+    padding-inline: 4px;
+  }
+}
+
 /* a thumbnail beside the item name in the list view */
 .row-thumb {
   display: inline-flex;
@@ -2095,3 +2138,17 @@ label.opt:hover, .opt:hover { background: var(--pos-surface-2); }
   .work .card, .card { box-shadow: none; border: 0; padding: 0; }
   .qr-card { break-inside: avoid; }
 }
+
+/* Guest navigation and cart actions (BUG-03 / BUG-05). */
+.guest-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 6px clamp(12px, 3vw, 40px);
+  background: var(--pos-surface);
+  border-bottom: 1px solid var(--pos-line);
+}
+.guest-header a { display: inline-flex; align-items: center; min-height: 44px; color: var(--pos-ink); }
+.guest-header .guest-home { gap: 8px; font-size: 22px; font-weight: 750; text-decoration: none; }
+.work [data-view="customer"] :is(.guest-leave, .bag-shortcut, .cart-rail button) { min-height: 44px; }
+.work [data-view="customer"] .bag-shortcut { bottom: max(10px, env(safe-area-inset-bottom)); }

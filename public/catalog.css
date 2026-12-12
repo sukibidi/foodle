@@ -7,3 +7,33 @@
 .work .prod>div:last-child{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap}
 .work .catalog-form{padding:14px;margin:0 0 18px;background:var(--fd-paper);border:1px solid var(--fd-line);border-radius:10px}
 .catalog-form h3{margin:0 0 10px}.catalog-form .opt{margin:8px 0}.catalog-feedback{margin-top:8px}
+
+.catalog-editor .item-actions { flex-wrap: wrap; }
+.catalog-editor .item-actions .btn.sm { min-height: 44px; min-width: 44px; }
+.catalog-editor .catalog-list .item-actions { padding: 0; }
+.catalog-editor .catalog-dialog {
+  box-sizing: border-box; width: min(32rem, calc(100% - 1.5rem));
+  max-height: calc(100dvh - 2rem); overflow: auto; overscroll-behavior: contain;
+  padding: 1rem; border: 1px solid var(--pos-line); border-radius: 12px;
+  color: var(--pos-ink); background: var(--pos-surface); overflow-wrap: anywhere;
+}
+.catalog-dialog::backdrop { background: rgb(0 0 0 / 48%); }
+.catalog-dialog h3 { margin: 0 0 .75rem; }
+.work .catalog-dialog .catalog-form { padding: 0; margin: 0; border: 0; background: transparent; }
+.catalog-editor .catalog-dialog .btn { min-height: 44px; }
+.catalog-editor button:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+
+@media (max-width: 760px) {
+  /* Keep List compact without requiring a horizontal swipe to reach Actions. */
+  .catalog-editor .catalog-list table, .catalog-editor .catalog-list tbody { display: block; min-width: 0; width: 100%; }
+  .catalog-editor .catalog-list thead { position: absolute; width: 1px; height: 1px; clip-path: inset(50%); overflow: hidden; }
+  .catalog-editor .catalog-list tbody tr {
+    display: grid; grid-template-columns: minmax(0,1fr) auto; gap: .35rem .5rem;
+    padding: .75rem .25rem; border-bottom: 1px solid var(--pos-line);
+  }
+  .catalog-editor .catalog-list td { padding: 0; border: 0; white-space: normal; overflow-wrap: anywhere; }
+  .catalog-editor .catalog-list td:first-child, .catalog-editor .catalog-list td:last-child { grid-column: 1 / -1; }
+  .catalog-editor .catalog-list .item-actions { margin-top: .25rem; }
+  .catalog-editor .catalog-list .row-thumb { white-space: normal; }
+  .catalog-editor .item-top { flex-wrap: wrap; overflow-wrap: anywhere; }
+}

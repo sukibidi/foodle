@@ -1,7 +1,7 @@
 // Menu editor, shared by the staff Menu Items tab and the admin Products tab.
 // Items can be filtered by text, category and status, and shown either as a
 // table (list view) or as photo cards (picture view).
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { api, fmt } from './lib.js';
 import { Empty, Message } from './ui.jsx';
 import { SkeletonPanel } from './Skeleton.jsx';
@@ -76,13 +76,39 @@ function statusOf(product) {
   return 'available';
 }
 
-export default function CatalogEditor({ session, branch }) {
+function CatalogDialog({ title, onCancel, pending, children }) {
+  const ref = useRef(null);
+  const titleId = useId();
+  useLayoutEffect(() => {
+    const dialog = ref.current;
+    dialog.showModal();
+    return () => dialog.close();
+  }, []);
+  return (
+    <dialog ref={ref} className="catalog-dialog" aria-labelledby={titleId} onCancel={event => {
+      event.preventDefault();
+      if (!pending) onCancel();
+    }}>
+      <h3 id={titleId}>{title}</h3>
+      {children}
+    </dialog>
+  );
+}
+
+export default function CatalogEditor(props) {
+  return <BranchCatalog key={props.branch} {...props} />;
+}
+
+function BranchCatalog({ session, branch }) {
   const [data, setData] = useState(null);
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
   const [busy, setBusy] = useState(true);
   const [form, setForm] = useState(null);
   const [editing, setEditing] = useState(null);
+  const [archiveTarget, setArchiveTarget] = useState(null);
+  const [pending, setPending] = useState(false);
+  const feedbackRef = useRef(null);
 
   // filter and view state
   const [query, setQuery] = useState('');
@@ -109,12 +135,14 @@ export default function CatalogEditor({ session, branch }) {
   useEffect(() => { load(); }, [load]);
 
   const startNew = () => {
+    setError('');
     setEditing(null);
     setNotice('');
     setForm({ ...BLANK, categoryId: data?.categories?.[0]?.id || '' });
   };
 
   const startEdit = (product) => {
+    setError('');
     setEditing(product);
     setNotice('');
     setForm({
@@ -129,6 +157,8 @@ export default function CatalogEditor({ session, branch }) {
 
   const save = async (event) => {
     event.preventDefault();
+    if (pending) return;
+    setPending(true);
     setError('');
     const body = {
       branchId: branch,
@@ -151,19 +181,24 @@ export default function CatalogEditor({ session, branch }) {
       await load();
     } catch (e) {
       setError(e.message);
+    } finally {
+      setPending(false);
     }
   };
 
   const toggleArchive = async (product) => {
-    if (!product.archived_at && !confirm(`Archive ${product.name}? It will be removed from the customer menu.`)) return;
+    if (pending) return;
+    setPending(true);
     setError('');
     try {
       await api('/api/catalog/products/' + product.id, product.archived_at
         ? { token: session.token, method: 'PATCH', body: { archived: false } }
         : { token: session.token, method: 'DELETE' });
       setNotice(product.archived_at ? 'Item restored.' : 'Item archived.');
+      setArchiveTarget(null);
       await load();
-    } catch (e) { setError(e.message); }
+      feedbackRef.current?.focus();
+    } catch (e) { setError(e.message); } finally { setPending(false); }
   };
 
   const categoryNames = useMemo(
@@ -255,7 +290,7 @@ export default function CatalogEditor({ session, branch }) {
   const rowActions = (product) => (
     <>
       <button className="btn ghost sm" type="button" onClick={() => startEdit(product)}>Edit</button>{' '}
-      <button className="btn ghost sm" type="button" onClick={() => toggleArchive(product)}>
+      <button className="btn ghost sm" type="button" onClick={() => { setError(''); setNotice(''); setArchiveTarget(product); }}>
         {product.archived_at ? 'Restore' : 'Archive'}
       </button>
     </>
@@ -263,7 +298,7 @@ export default function CatalogEditor({ session, branch }) {
 
   return (
     <>
-      <div className="card">
+      <div className="card catalog-editor">
         <div className="surface-title">
           <div>
             <h2>Menu items</h2>
@@ -276,12 +311,24 @@ export default function CatalogEditor({ session, branch }) {
             <button className="btn" type="button" onClick={startNew}>Add menu item</button>
           </div>
         </div>
-        <Message text={notice} kind="ok" />
-        <Message text={error} />
+        <div ref={feedbackRef} tabIndex={-1} role="status"><Message text={notice} kind="ok" /></div>
+        {!form && !archiveTarget && <Message text={error} />}
+
+        {archiveTarget && (
+          <CatalogDialog title={`${archiveTarget.archived_at ? 'Restore' : 'Archive'} ${archiveTarget.name}?`} pending={pending} onCancel={() => setArchiveTarget(null)}>
+            <p>{archiveTarget.archived_at ? 'Return this item to the active catalog.' : 'This item will be removed from the customer menu. You can restore it from Archived.'}</p>
+            <Message text={error} />
+            <div className="row">
+              <button className="btn ghost" type="button" autoFocus disabled={pending} onClick={() => setArchiveTarget(null)}>Cancel</button>
+              <button className="btn" type="button" disabled={pending} onClick={() => toggleArchive(archiveTarget)}>{pending ? 'Saving…' : archiveTarget.archived_at ? 'Restore' : 'Archive'}</button>
+            </div>
+          </CatalogDialog>
+        )}
 
         {form ? (
+          <CatalogDialog title={editing ? 'Edit menu item' : 'New menu item'} pending={pending} onCancel={() => setForm(null)}>
           <form className="catalog-form" onSubmit={save}>
-            <h3>{editing ? 'Edit menu item' : 'New menu item'}</h3>
+            <Message text={error} />
             <div className="grid g2">
               <label>
                 Name
@@ -314,10 +361,11 @@ export default function CatalogEditor({ session, branch }) {
               Available to order
             </label>
             <div className="row">
-              <button className="btn" type="submit">Save item</button>
-              <button className="btn ghost" type="button" onClick={() => { setForm(null); setEditing(null); }}>Cancel</button>
+              <button className="btn" type="submit" disabled={pending}>{pending ? 'Saving…' : 'Save item'}</button>
+              <button className="btn ghost" type="button" disabled={pending} onClick={() => setForm(null)}>Cancel</button>
             </div>
           </form>
+          </CatalogDialog>
         ) : null}
 
         {/* --------------------------------------------------- filter bar ---- */}
@@ -459,7 +507,7 @@ export default function CatalogEditor({ session, branch }) {
             })}
           </ul>
         ) : (
-          <div className="table-wrap">
+          <div className="table-wrap catalog-list">
             <table>
               <thead>
                 <tr><th>Item</th><th>Category</th><th className="num">Price</th><th>Status</th><th>Actions</th></tr>
@@ -481,7 +529,7 @@ export default function CatalogEditor({ session, branch }) {
                       <td>{categoryNames.get(product.category_id)}</td>
                       <td className="num">{fmt(product.price_sen)}</td>
                       <td><span className={`pill ${state}`}>{STATE_LABEL[state]}</span></td>
-                      <td>{rowActions(product)}</td>
+                      <td><div className="item-actions">{rowActions(product)}</div></td>
                     </tr>
                   );
                 })}

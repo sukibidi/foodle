@@ -59,7 +59,9 @@
   }
   .wordmark img { display: block; border-radius: 8px; }
   .wordmark b { color: var(--primary); }
-  .top nav { margin-left: auto; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .top .wordmark, .top nav a { min-height: 44px; display: inline-flex; align-items: center; }
+  .top nav { margin-left: auto; display: flex; align-items: center; gap: 6px; }
+  .menu-toggle { display: none; }
   .top nav a {
     font-size: 14px; color: var(--ink-soft); text-decoration: none;
     padding: 8px 10px; border-radius: 8px;
@@ -70,10 +72,34 @@
   }
   .top nav a.cta:hover { background: var(--focus); color: #fff; }
 
+  @media (max-width: 860px) {
+    header.top { position: static; }
+  }
+  @media (max-width: 699px) {
+    header.top {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 4px 12px;
+      padding: 8px 12px;
+    }
+    .top .wordmark { justify-self: start; }
+    .menu-toggle:not([hidden]) {
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      min-height: 44px; padding: 0 14px; font: inherit; font-weight: 600;
+      border: 1px solid var(--line); border-radius: 8px; background: var(--panel); color: var(--ink);
+    }
+    .menu-toggle::after { content: ''; width: 7px; height: 7px; border: solid currentColor; border-width: 0 2px 2px 0; transform: rotate(45deg); }
+    .menu-toggle[aria-expanded="true"]::after { transform: rotate(225deg); }
+    header.top nav { grid-column: 1 / -1; display: grid; margin: 0; gap: 4px; }
+    .menu-toggle:not([hidden])[aria-expanded="false"] + nav { display: none; }
+  }
+
   .layout {
     display: grid;
     grid-template-columns: minmax(0, 1.05fr) minmax(380px, 0.95fr);
-    gap: clamp(24px, 4vw, 64px);
+    grid-template-areas: "intro access" "story access";
+    column-gap: clamp(24px, 4vw, 64px);
+    row-gap: 28px;
     max-width: 1240px;
     margin: 0 auto;
     padding: clamp(28px, 5vw, 64px) clamp(18px, 4vw, 44px) 72px;
@@ -84,13 +110,34 @@
   }
   /* below this the story column gets too narrow to read, so stack instead */
   @media (max-width: 860px) {
-    .layout { grid-template-columns: 1fr; gap: 30px; }
-    .side { order: -1; position: static; }
+    .layout {
+      grid-template-columns: minmax(0, 1fr);
+      grid-template-areas: "intro" "access" "story";
+      gap: 24px;
+    }
+
   }
 
   /* ---------- story column ---------- */
+  .hero { grid-area: intro; min-width: 0; }
+  .hero h1 {
+    margin: 8px 0 12px;
+    max-width: 17ch;
+    font-size: clamp(34px, 4.4vw, 58px);
+    line-height: 1.07;
+    text-wrap: balance;
+  }
+  .hero-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 20px; }
+  .hero-actions .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+    text-decoration: none;
+  }
+  .hero-detail { margin-top: 10px; font-size: 13px; color: var(--ink-soft); }
+  .story { grid-area: story; min-width: 0; }
   .story > * + * { margin-top: 20px; }
-  .story h1 em { font-style: normal; color: var(--primary); }
   .lede { font-size: 17px; color: var(--ink-soft); max-width: 46ch; }
 
   .cafe-wrap {
@@ -154,7 +201,10 @@
   .note b { color: var(--ink); }
 
   /* ---------- auth column ---------- */
-  .side { position: sticky; top: 22px; }
+  .side { grid-area: access; min-width: 0; }
+  /* Pin only in the two-column layout. In a stack the form must scroll away
+     before the cafe scene arrives, regardless of stylesheet order. */
+  @media (width > 860px) { .side { position: sticky; top: 84px; } }
   .card {
     background: var(--panel); border: 1px solid var(--line);
     border-radius: var(--radius); padding: clamp(18px, 3vw, 26px);
@@ -239,7 +289,7 @@
     position: absolute; left: -9999px; top: 0; background: var(--panel);
     padding: 10px 14px; border-radius: 8px; z-index: 5;
   }
-  .skip:focus { left: 12px; top: 12px; }
+  .skip:focus { left: 12px; top: 12px; z-index: 21; }
 </style>
 <link rel="stylesheet" href="/pos-public.css">
 </head>
@@ -251,7 +301,8 @@
     <img src="/logo.svg" alt="" width="30" height="30">
     <span>Foodle</span>
   </a>
-  <nav aria-label="Main">
+  <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="main-nav" hidden>Menu</button>
+  <nav id="main-nav" aria-label="Main">
     <a href="/manual">Manual</a>
     <a href="/policy">Terms and privacy</a>
     <a href="/staff">Staff sign in</a>
@@ -259,66 +310,17 @@
   </nav>
 </header>
 
-<div class="layout" id="main">
-
-  <!-- ---------------------------------------------------------------- story -->
-  <main class="story">
-    <div class="cafe-wrap">
-      <div class="cafe-stage" id="cafe-stage" role="img" aria-label="Illustrated 3D cafe interior"></div>
-      <p class="cafe-caption">A small kopitiam, drawn in three dimensions. Drag to turn it.</p>
-    </div>
-
+<main class="layout" id="main">
+  <section class="hero" aria-labelledby="hero-title">
     <p class="kicker">QR dine in · Malaysia</p>
-    <h1>One small system for a cafe that is <em>already busy</em>.</h1>
-    <p class="lede">
-      Foodle gives each table a QR code, gives the kitchen a ticket board, and gives
-      the owner the bills and the stock in one place. No card machine, no printer,
-      no new hardware. A phone, a browser and your own network.
-    </p>
-
-    <div class="steps">
-      <div class="step-row">
-        <div class="n">01</div>
-        <div><h3>Print a card for each table</h3><p>Staff create the table, Foodle makes the QR, you print it once and put it on the table. The card stays valid.</p></div>
-      </div>
-      <div class="step-row">
-        <div class="n">02</div>
-        <div><h3>Guest scans and orders</h3><p>The menu opens on their own phone with photos, prices and required choices. No app, no account, no waiting for a waiter.</p></div>
-      </div>
-      <div class="step-row">
-        <div class="n">03</div>
-        <div><h3>Kitchen moves the ticket</h3><p>New, preparing, ready, served. The guest sees the same state on the tracker, so nobody has to shout across the room.</p></div>
-      </div>
-      <div class="step-row">
-        <div class="n">04</div>
-        <div><h3>Staff bill and settle</h3><p>One bill covers the whole table session. Cash or QR is confirmed by a person, and the report counts only confirmed money.</p></div>
-      </div>
-      <div class="step-row">
-        <div class="n">05</div>
-        <div><h3>Stock is topped up as it arrives</h3><p>A delivery is recorded by whoever received it. Low stock is flagged, sold out items leave the guest menu, and every change is logged.</p></div>
-      </div>
+    <h1 id="hero-title">From QR orders to the final bill.</h1>
+    <p class="lede">Foodle helps cafés manage table orders, kitchen tickets, bills and stock from a browser.</p>
+    <div class="hero-actions">
+      <a class="btn" href="/order">Open guest ordering</a>
+      <a class="btn ghost" href="#register" data-open="register">Register a business</a>
     </div>
-
-    <section class="roles" aria-labelledby="roles-h">
-      <h2 id="roles-h">Who sees what</h2>
-      <table>
-        <thead><tr><th scope="col">Role</th><th scope="col">In Foodle</th></tr></thead>
-        <tbody>
-          <tr><td>Guest</td><td>Menu, cart, order tracking and a bill request. No login and no staff screens.</td></tr>
-          <tr><td>Staff</td><td>Kitchen board, table list, table QR cards, unpaid bills, cash drawer, menu items, stock.</td></tr>
-          <tr><td>Cafe admin</td><td>Everything above, plus staff accounts, menus, products and reports.</td></tr>
-          <tr><td>Platform owner</td><td>Which cafes are active. No access to a cafe's money.</td></tr>
-        </tbody>
-      </table>
-    </section>
-
-    <div class="note">
-      <b>This is a coursework build for IMS552.</b> It runs on one machine over your
-      own Wi-Fi for a demo. It is not a public service, it does not process cards, and
-      the 10% service charge and 6% SST in the sample data are prototype assumptions,
-      not tax advice. Read the <a href="/manual">manual</a> before you present it.
-    </div>
-  </main>
+    <p class="hero-detail">Scan a table QR or enter a table code. No guest account needed.</p>
+  </section>
 
   <!-- ----------------------------------------------------------------- side -->
   <aside class="side" id="register" aria-labelledby="auth-h">
@@ -408,11 +410,64 @@
 
     <div class="card">
       <h2 style="font-size:17px">Just want to order?</h2>
-      <p class="sub">Open a sample table and try the guest side. Nothing to sign in.</p>
+      <p class="sub">Use the code on your table card to open the menu. No sign-in needed.</p>
       <a class="btn ghost" style="display:block;text-align:center;margin-top:14px;text-decoration:none" href="/order">Open the guest menu</a>
     </div>
   </aside>
-</div>
+
+  <!-- ---------------------------------------------------------------- story -->
+  <section class="story" aria-labelledby="workflow-title">
+    <div class="cafe-wrap">
+      <div class="cafe-stage" id="cafe-stage" role="img" aria-label="Illustrated 3D cafe interior"></div>
+      <p class="cafe-caption">A small kopitiam, drawn in three dimensions. Drag to turn it.</p>
+    </div>
+
+    <h2 id="workflow-title">How it works</h2>
+
+    <div class="steps">
+      <div class="step-row">
+        <div class="n">01</div>
+        <div><h3>Print a card for each table</h3><p>Staff create the table, Foodle makes the QR, you print it once and put it on the table. The card stays valid.</p></div>
+      </div>
+      <div class="step-row">
+        <div class="n">02</div>
+        <div><h3>Guest scans and orders</h3><p>The menu opens on their own phone with photos, prices and required choices. No app, no account, no waiting for a waiter.</p></div>
+      </div>
+      <div class="step-row">
+        <div class="n">03</div>
+        <div><h3>Kitchen moves the ticket</h3><p>New, preparing, ready, served. The guest sees the same state on the tracker, so nobody has to shout across the room.</p></div>
+      </div>
+      <div class="step-row">
+        <div class="n">04</div>
+        <div><h3>Staff bill and settle</h3><p>One bill covers the whole table session. Cash or QR is confirmed by a person, and the report counts only confirmed money.</p></div>
+      </div>
+      <div class="step-row">
+        <div class="n">05</div>
+        <div><h3>Stock is topped up as it arrives</h3><p>A delivery is recorded by whoever received it. Low stock is flagged, sold out items leave the guest menu, and every change is logged.</p></div>
+      </div>
+    </div>
+
+    <section class="roles" aria-labelledby="roles-h">
+      <h2 id="roles-h">Who sees what</h2>
+      <table>
+        <thead><tr><th scope="col">Role</th><th scope="col">In Foodle</th></tr></thead>
+        <tbody>
+          <tr><td>Guest</td><td>Menu, cart, order tracking and a bill request. No login and no staff screens.</td></tr>
+          <tr><td>Staff</td><td>Kitchen board, table list, table QR cards, unpaid bills, cash drawer, menu items, stock.</td></tr>
+          <tr><td>Cafe admin</td><td>Everything above, plus staff accounts, menus, products and reports.</td></tr>
+          <tr><td>Platform owner</td><td>Which cafes are active. No access to a cafe's money.</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <div class="note">
+      <b>This is a coursework build for IMS552.</b> It runs on one machine over your
+      own Wi-Fi for a demo. It is not a public service, it does not process cards, and
+      the 10% service charge and 6% SST in the sample data are prototype assumptions,
+      not tax advice. Read the <a href="/manual">manual</a> before you present it.
+    </div>
+  </section>
+</main>
 
 <footer>
   <span>Foodle · IMS552 coursework build</span>
@@ -429,6 +484,17 @@
 
 <script>
 const $ = (s, r = document) => r.querySelector(s);
+const menu = $(".menu-toggle");
+const closeMenu = () => menu.setAttribute("aria-expanded", "false");
+menu.hidden = false;
+menu.addEventListener("click", () => menu.setAttribute("aria-expanded", String(menu.getAttribute("aria-expanded") !== "true")));
+$("header.top").addEventListener("keydown", (event) => {
+  if (event.key === "Escape" && menu.getAttribute("aria-expanded") === "true") {
+    closeMenu();
+    menu.focus();
+  }
+});
+matchMedia("(max-width: 699px)").addEventListener("change", closeMenu);
 const show = (el, text, kind) => {
   el.textContent = text || "";
   el.className = "msg" + (text ? " show " + kind : "");
@@ -439,13 +505,13 @@ const tabs = [
   [$("#tab-in"), $("#pane-in")],
   [$("#tab-up"), $("#pane-up")],
 ];
-const pick = (index) => {
+const pick = (index, focusRegistration = true) => {
   tabs.forEach(([tab, pane], i) => {
     const on = i === index;
     tab.setAttribute("aria-selected", String(on));
     pane.hidden = !on;
   });
-  if (index === 1) $("#up-business").focus({ preventScroll: true });
+  if (index === 1 && focusRegistration) $("#up-business").focus({ preventScroll: true });
 };
 tabs.forEach(([tab], i) => tab.addEventListener("click", () => pick(i)));
 if (location.hash === "#register") pick(1);
@@ -453,8 +519,15 @@ document.querySelectorAll("[data-open]").forEach((link) => {
   link.addEventListener("click", (event) => {
     if (link.dataset.open !== "register") return;
     event.preventDefault();
-    pick(1);
-    $("#form-up").closest(".card").scrollIntoView({ block: "center", behavior: "smooth" });
+    closeMenu();
+    const compact = matchMedia("(max-width: 860px)").matches;
+    const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    pick(1, !compact);
+    if (compact) $("#tab-up").focus({ preventScroll: true });
+    $("#form-up").closest(".card").scrollIntoView({
+      block: compact ? "start" : "center",
+      behavior: reducedMotion ? "instant" : "smooth",
+    });
   });
 });
 

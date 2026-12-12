@@ -71,6 +71,53 @@
   }
 </style>
 <link rel="stylesheet" href="/pos-public.css">
+<style>
+  /* Keep fragment jumps clear of the sticky header on wider viewports */
+  main [id] { scroll-margin-top: 84px; }
+
+  /* Once the contents and article share a column, scroll the contents away. */
+  @media screen and (max-width: 760px) {
+    .wrap { grid-template-columns: minmax(0, 1fr); }
+    .wrap > .toc { position: static; }
+    .toc a { min-height: 44px; display: flex; align-items: center; }
+  }
+
+  /* Compact, non-sticky header and wrapping nav on narrow screens (320-620px) */
+  @media screen and (max-width: 620px) {
+    header.top {
+      position: static;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      align-items: start;
+      gap: 6px;
+      padding: 8px 14px 10px;
+    }
+    header.top .mark {
+      justify-self: start;
+      min-height: 32px;
+    }
+    header.top nav {
+      margin-left: 0;
+      width: 100%;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    header.top nav a {
+      display: inline-flex;
+      align-items: center;
+      min-height: 44px;
+      padding: 6px 10px !important;
+      font-size: 13px !important;
+      line-height: 1.2;
+      white-space: nowrap;
+      background: var(--pos-surface, #fff);
+      border: 1px solid var(--pos-line, #e2e6ee);
+    }
+    main [id] { scroll-margin-top: 16px; }
+    footer nav { flex-wrap: wrap; }
+  }
+</style>
 </head>
 <body>
 <header class="top">
