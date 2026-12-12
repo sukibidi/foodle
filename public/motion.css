@@ -1,0 +1,194 @@
+/* Foodle micro-interactions, from the "UI and UX Micro-interaction Tips"
+   note. The reel shows nine tips and withholds the tenth, so there are nine
+   sections here. Reduced motion is handled at the end of the file.
+
+   1. Pulse to confirm          5. Reveal with masks       9. Doherty threshold
+   2. Expand the same element   6. Stage the focus
+   3. Crossfade icons w/ blur  7. Fitts's law
+   4. Rubber band past edge    8. Hick's law              */
+
+/* 1. Pulse to confirm: a tapped button swells once. */
+@keyframes fd-pulse {
+  0%   { transform: scale(.96); }
+  45%  { transform: scale(1.04); box-shadow: 0 0 0 5px color-mix(in srgb, var(--pos-accent) 20%, transparent); }
+  100% { transform: scale(1); }
+}
+.btn.pulse { animation: fd-pulse 420ms var(--pos-ease); }
+
+/* The floating View cart bar pulses as well when the item count or total
+   changes. It sits at the bottom edge of a phone screen, so it stays inside
+   the screen and only grows by 2%. */
+@keyframes fd-cart-pulse {
+  0%   { transform: scale(.97); }
+  45%  { transform: scale(1.02); box-shadow: 0 0 0 5px color-mix(in srgb, var(--pos-accent) 22%, transparent); }
+  100% { transform: scale(1); }
+}
+/* #app > * (section 5) also matches this bar and would win, so the pulse is
+   scoped with the same strength. */
+#app > .bag-shortcut.pulse-cart { animation: fd-cart-pulse 420ms var(--pos-ease); }
+
+/* 2. Expand the same element: the pop-up grows out of the card that opened it.
+   main.jsx sets --fd-origin from the tapped element. */
+.modal-box,
+.catalog-dialog { transform-origin: var(--fd-origin, 50% 60%); }
+@keyframes fd-grow {
+  from { opacity: 0; transform: scale(.92) translateY(10px); }
+  to   { opacity: 1; transform: none; }
+}
+.modal-box { animation: fd-grow 260ms var(--pos-ease) both; }
+.catalog-dialog[open] { animation: fd-grow 260ms var(--pos-ease) both; }
+
+/* 3. Crossfade icons with blur. The phone menu button shows two icons in the
+   same small box. The bars fade and soften while the close cross sharpens in.
+   Both are drawn here, so the old single-icon rules in pos.css are not used. */
+.fd-icon {
+  position: relative;
+  width: 15px;
+  height: 15px;
+  flex: 0 0 15px;
+}
+.fd-icon > span {
+  position: absolute;
+  inset: 0;
+  transition:
+    opacity 240ms var(--pos-ease),
+    filter 240ms var(--pos-ease),
+    transform 240ms var(--pos-ease);
+}
+.fd-icon-bars::before,
+.fd-icon-bars::after,
+.fd-icon-bars > i {
+  content: "";
+  position: absolute;
+  left: 0;
+  width: 100%;
+  height: 1.6px;
+  border-radius: 2px;
+  background: currentColor;
+}
+.fd-icon-bars::before { top: 0; }
+.fd-icon-bars::after { bottom: 0; }
+.fd-icon-bars > i { top: 50%; transform: translateY(-50%); }
+.fd-icon-close::before,
+.fd-icon-close::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 0;
+  width: 100%;
+  height: 1.6px;
+  border-radius: 2px;
+  background: currentColor;
+  transform: translateY(-50%) rotate(45deg);
+}
+.fd-icon-close::after { transform: translateY(-50%) rotate(-45deg); }
+.pos-nav-toggle[aria-expanded="false"] .fd-icon-bars { opacity: 1; filter: blur(0); transform: none; }
+.pos-nav-toggle[aria-expanded="false"] .fd-icon-close { opacity: 0; filter: blur(3px); transform: scale(.7); }
+.pos-nav-toggle[aria-expanded="true"] .fd-icon-bars { opacity: 0; filter: blur(3px); transform: scale(.7); }
+.pos-nav-toggle[aria-expanded="true"] .fd-icon-close { opacity: 1; filter: blur(0); transform: none; }
+/* the one-piece icon from pos.css is no longer shown inside the button */
+.pos-nav-toggle .pos-nav-toggle-bars { display: none; }
+/* the Menu button is a finger target: at least 44px tall on phones */
+@media (max-width: 760px) {
+  .pos-nav-toggle { min-height: 44px; padding-inline: 14px; }
+}
+
+/* 4. Rubber band past the edge: on touch screens the page itself stretches at
+   the end of a list. A nested scroller would swallow that stretch, so the phone
+   menu list stops being one. */
+@media (pointer: coarse) {
+  .phone .body,
+  .pos-nav.is-open { overscroll-behavior-y: auto; }
+}
+
+/* 5. Reveal with masks: a new screen appears from behind a soft edge instead
+   of sliding in. A real clip-path mask blocks clicks while it runs, and that
+   broke the catalog tests, so this is a soft fade and lift instead. The pop-up
+   grow in section 2 is the true mask-style reveal in Foodle. */
+@keyframes fd-reveal {
+  from { opacity: 0; transform: translateY(5px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+#app > *,
+.workspace-shell > main > * { animation: fd-reveal 220ms var(--pos-ease) both; }
+#app > *:nth-child(2),
+.workspace-shell > main > *:nth-child(2) { animation-delay: 30ms; }
+
+/* 6. Stage the focus: the background dims and blurs more than before, so the
+   active pop-up is the brightest thing on screen. */
+.modal-backdrop,
+.catalog-dialog::backdrop { backdrop-filter: blur(5px) brightness(.78); }
+
+/* 7. Fitts's law: every button in the work area is a comfortable touch size.
+   The left menu links are 44px on every screen, so touch laptops and tablets
+   get the same target size as phones. */
+.work .pos-shell .btn,
+.work .pos-shell .btn.sm { min-height: 44px; }
+.work .pos-shell .btn.sm { min-width: 44px; }
+/* The sidebar sits outside the work area, so it needs its own rule. It must be
+   as specific as ".work .btn.sm" in pos.css, or the smaller size wins. */
+.work .pos-nav .btn.sm,
+.pos-nav .btn { min-height: 44px; }
+.pos-nav-item { min-height: 44px; }
+@media (max-width: 760px) {
+  .view-toggle button,
+  .period-tick { min-height: 44px; min-width: 44px; }
+  .view-toggle { flex-wrap: wrap; }
+  .view-toggle button { padding-inline: 12px; }
+
+  /* The open phone menu is a drawer from the left. A dim layer covers the
+     page to its right, and tapping it closes the drawer. */
+  .pos-nav.is-open {
+    inset: 0 auto 0 0;
+    width: min(84vw, 340px);
+    animation: fd-drawer 240ms var(--pos-ease) both;
+    border-right: 1px solid var(--pos-line);
+  }
+  /* The dim layer is a real element rendered by SideNav above the page. */
+  .pos-nav-dim {
+    position: fixed;
+    inset: 0;
+    z-index: 59;
+    background: rgba(15, 20, 32, .45);
+    border: 0;
+    padding: 0;
+    cursor: pointer;
+  }
+
+  /* The period labels used to sit under the slider as 9px text. On a phone
+     they are a wrapping row of buttons below it. */
+  .period-slider-ticks {
+    position: static;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    height: auto;
+    margin-top: 6px;
+  }
+  .period-tick { position: static; transform: none; flex-direction: row; align-items: center; gap: 6px; padding: 6px 10px; border: 1px solid var(--pos-line); border-radius: 999px; background: var(--pos-surface); }
+  .period-tick-dot { width: 6px; height: 6px; }
+  .period-tick-label { font-size: 12px; }
+  .period-slider-track { padding-bottom: 0; }
+}
+
+/* 8. Hick's law is applied in SideNav.jsx (grouping) and by the existing
+   filters and folded phone menu. */
+
+@keyframes fd-drawer {
+  from { transform: translateX(-100%); }
+  to   { transform: translateX(0); }
+}
+
+/* 9. Doherty threshold: busy text already shows at once. The pulse above covers
+   the buttons that do not set busy text. */
+
+@media (prefers-reduced-motion: reduce) {
+  .btn.pulse,
+  .bag-shortcut.pulse-cart,
+  .modal-box,
+  .catalog-dialog[open],
+  #app > *,
+  .workspace-shell > main > * { animation: none !important; }
+  .pos-nav.is-open { animation: none !important; transform: none; }
+  .fd-icon > span { transition: none !important; }
+}

@@ -1,6 +1,7 @@
 import { Component } from 'react';
 import { createRoot } from 'react-dom/client';
 import App from './App.jsx';
+import './motion.js';
 
 // A visible boundary: a blank page is the worst way to fail on stage, so the
 // error text is dumped into the page instead of only the console.

@@ -67,6 +67,9 @@ for (const width of [320, 390]) test(`cart shortcut yields to checkout at ${widt
   const { page, requests } = await fixture(t, width);
   await page.getByRole('button', { name: 'Add', exact: true }).first().tap();
   const shortcut = page.getByRole('button', { name: /View cart/ });
+  await shortcut.waitFor();
+  // The bar pulses for about 0.4 s when it appears. Measure it at rest.
+  await page.waitForFunction(() => !document.querySelector('.bag-shortcut')?.classList.contains('pulse-cart'), null, { timeout: 3000 });
   assert.ok(await shortcut.evaluate(el => { const r = el.getBoundingClientRect(); return r.top >= 0 && r.bottom <= innerHeight && r.height >= 44; }), 'shortcut is reachable without scrolling');
   await shortcut.tap({ timeout: 3000 });
   await shortcut.waitFor({ state: 'hidden', timeout: 2500 });

@@ -1,6 +1,7 @@
 // Small shared UI pieces. Everything is a plain component so pages stay short.
 import { useEffect, useRef } from 'react';
 import { fmt } from './lib.js';
+import { originFor } from './motion.js';
 
 export function Message({ text, kind = 'err' }) {
   if (!text) return null;
@@ -60,8 +61,13 @@ export function Modal({ title, children, onClose, footer }) {
       if (event.key === 'Escape') onClose();
     };
     document.addEventListener('keydown', onKey);
+    // The pop-up grows out of the element that opened it (tip 2). It has no
+    // layout on the frame it mounts, so measure it on the next frame.
+    const frame = requestAnimationFrame(() => {
+      if (box.current) box.current.style.setProperty('--fd-origin', originFor(box.current));
+    });
     box.current?.focus();
-    return () => document.removeEventListener('keydown', onKey);
+    return () => { cancelAnimationFrame(frame); document.removeEventListener('keydown', onKey); };
   }, [onClose]);
   return (
     <div

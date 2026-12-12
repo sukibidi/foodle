@@ -5,7 +5,7 @@
 // Items are grouped the way a cafe actually thinks: the main screens, then the
 // tasks for the screen you are on, then reference pages.
 import { Kicker } from './ui.jsx';
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
 // Small line icons, drawn inline so there is no icon font to load.
 const ICONS = {
@@ -105,13 +105,34 @@ export default function SideNav({
   // On a phone the list would eat a third of the screen before the page starts,
   // so it stays folded behind one button and closes again after a choice.
   const [open, setOpen] = useState(false);
+  const panel = useRef(null);
   const choose = (item) => {
     setOpen(false);
     if (item.tab) onTab?.(item.tab);
   };
 
+  // Closes the drawer, then returns focus to the Menu button once React has
+  // drawn the closed menu and the button can take focus.
+  const closeFromOutside = () => {
+    setOpen(false);
+    requestAnimationFrame(() => document.querySelector('.pos-nav-toggle')?.focus());
+  };
+
+  // Escape closes the open phone drawer as well.
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (event) => {
+      if (event.key === 'Escape') closeFromOutside();
+    };
+    document.addEventListener('keydown', onKey);
+    return () => document.removeEventListener('keydown', onKey);
+  }, [open]);
+
   return (
-    <aside className={`pos-nav${open ? ' is-open' : ''}`} aria-label="Main navigation">
+    <>
+      {/* The dim layer over the page. Tapping it closes the drawer. */}
+      {open ? <div className="pos-nav-dim" onClick={closeFromOutside} aria-hidden="true" /> : null}
+    <aside ref={panel} className={`pos-nav${open ? ' is-open' : ''}`} aria-label="Main navigation">
       <div className="pos-nav-bar">
         <a className="pos-brand" href="/order">
           <img className="pos-brand-mark" src="/logo.svg" alt="" width="27" height="27" />
@@ -124,7 +145,10 @@ export default function SideNav({
           aria-controls="pos-nav-groups"
           onClick={() => setOpen((v) => !v)}
         >
-          <span className="pos-nav-toggle-bars" aria-hidden="true" />
+          <span className="fd-icon" aria-hidden="true">
+            <span className="fd-icon-bars"><i /></span>
+            <span className="fd-icon-close" />
+          </span>
           {open ? 'Close' : 'Menu'}
         </button>
       </div>
@@ -197,5 +221,6 @@ export default function SideNav({
         </button>
       </div>
     </aside>
+    </>
   );
 }
