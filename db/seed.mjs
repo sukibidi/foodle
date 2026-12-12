@@ -38,14 +38,14 @@ const rezeki = await one(
   ["Rezeki Nasi Campur", "rezeki"]);
 
 const kualiShah = await one(
-  "insert into branch (tenant_id, name, address) values ($1,$2,$3) returning id",
-  [kuali, "Shah Alam", "Section 13, Shah Alam"]);
+  "insert into branch (tenant_id, name, address, phone) values ($1,$2,$3,$4) returning id",
+  [kuali, "Shah Alam", "Section 13, Shah Alam", "03-3123 4567"]);
 const kualiPuncak = await one(
-  "insert into branch (tenant_id, name, address) values ($1,$2,$3) returning id",
-  [kuali, "Puncak Perdana", "Puncak Perdana, Shah Alam"]);
+  "insert into branch (tenant_id, name, address, phone) values ($1,$2,$3,$4) returning id",
+  [kuali, "Puncak Perdana", "Puncak Perdana, Shah Alam", "03-3366 8899"]);
 const rezekiOnly = await one(
-  "insert into branch (tenant_id, name, address) values ($1,$2,$3) returning id",
-  [rezeki, "Klang", "Jalan Meru, Klang"]);
+  "insert into branch (tenant_id, name, address, phone) values ($1,$2,$3,$4) returning id",
+  [rezeki, "Klang", "Jalan Meru, Klang", "03-3344 5566"]);
 
 /* --------------------------------------------------------------- users */
 

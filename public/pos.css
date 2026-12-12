@@ -2152,3 +2152,57 @@ label.opt:hover, .opt:hover { background: var(--pos-surface-2); }
 .guest-header .guest-home { gap: 8px; font-size: 22px; font-weight: 750; text-decoration: none; }
 .work [data-view="customer"] :is(.guest-leave, .bag-shortcut, .cart-rail button) { min-height: 44px; }
 .work [data-view="customer"] .bag-shortcut { bottom: max(10px, env(safe-area-inset-bottom)); }
+
+/* ------------------------------------------------------- receipt (print) ---- */
+
+/* The receipt on screen. Everything inside .receipt-paper is what prints. */
+.receipt-paper {
+  font-family: var(--pos-mono);
+  font-size: 12.5px;
+  line-height: 1.5;
+  color: var(--pos-ink);
+  background: #fff;
+  border: 1px dashed var(--pos-line-strong);
+  padding: 15px 16px 10px;
+  border-radius: 6px;
+}
+.receipt-head { display: grid; text-align: center; margin-bottom: 8px; }
+.receipt-head strong { font-size: 15px; }
+.receipt-meta, .receipt-times { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 12px; }
+.receipt-times { flex-direction: column; margin: 4px 0 8px; color: var(--pos-ink-2); }
+.receipt-items { width: 100%; border-collapse: collapse; margin: 6px 0; }
+.receipt-items th { text-align: left; border-bottom: 1px solid var(--pos-ink); padding: 2px 0; }
+.receipt-items td { padding: 3px 0; vertical-align: top; }
+.receipt-items .qty { width: 32px; }
+.receipt-items .num { text-align: right; white-space: nowrap; }
+.receipt-paper .totals { border-top: 1px solid var(--pos-ink); margin-top: 4px; padding-top: 6px; }
+.receipt-pay { display: grid; gap: 2px; margin-top: 8px; border-top: 1px dashed var(--pos-line-strong); padding-top: 6px; }
+.receipt-thanks { text-align: center; margin: 10px 0 0; }
+/* Four buttons do not fit on one phone row, so on phones the row wraps in
+   pairs. On a wide screen they stay on one row. */
+@media (max-width: 560px) {
+  body.receipt-printing .modal-foot { flex-wrap: wrap; }
+  body.receipt-printing .modal-foot .btn { flex: 1 1 calc(50% - 8px); }
+}
+
+/* Open and close times on a table card. */
+.floor-times { display: grid; gap: 1px; margin: 2px 0 6px; font-size: 12px; color: var(--pos-ink-2); font-variant-numeric: tabular-nums; }
+
+/* When the receipt is printed, only the receipt itself stays on the paper. */
+@media print {
+  body.receipt-printing > * { display: none !important; }
+  /* the pop-up holds the receipt, so it is lifted to the top of the page */
+  body.receipt-printing .modal-backdrop {
+    display: block !important;
+    position: static !important;
+    background: none !important;
+    backdrop-filter: none !important;
+  }
+  body.receipt-printing .modal-box { box-shadow: none !important; border: 0 !important; max-width: none !important; animation: none !important; }
+  body.receipt-printing .modal-head, body.receipt-printing .modal-foot, body.receipt-printing .receipt-note, body.receipt-printing .msg { display: none !important; }
+  body.receipt-printing .receipt-paper { border: 0 !important; padding: 0 !important; }
+}
+
+/* Table cards: the cafe name above the branch name, and one-card printing. */
+.qr-branch { font-size: 12px; color: var(--pos-ink-2); margin-top: -2px; }
+.qr-print-one { margin: 2px 0 8px; }

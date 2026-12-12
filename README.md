@@ -101,9 +101,21 @@ The demo menu includes **Beverages**, **Roti Canai**, **Kitchen**, and **Dessert
 
 Share `/order` with customers (or `/order?table=TABLE_TOKEN` for a table QR). Guests see ordering and tracking only and do not use an operator session. Open `/staff` and `/admin` separately for the demo sign-ins. All three still use the same database.
 
-### Table cards and stock
+### Table cards, receipts and stock
 
-Staff have two extra tabs. **Table QR** creates a table, shows one card per table with a real QR code, and has a **Print sheet** button that prints only the cards, three per row on A4. The printed code points at the address you are browsing from, so print the sheet after starting the presentation launcher. **Stock** records a delivery, a correction or waste per item; a count of 0 means the item is not counted and never runs out, and a count that reaches zero is stored as sold out, which removes the item from the guest menu.
+Staff have two extra tabs. **Table QR** creates a table, shows one card per table with a real QR code, and has a **Print sheet** button that prints only the cards, three per row on A4. Each card also has a **Print this card** button, which prints that one card alone. A card shows the cafe name from the database, the branch name and the table name above the code. The printed code points at the address you are browsing from, so print the sheet after starting the presentation launcher. **Stock** records a delivery, a correction or waste per item; a count of 0 means the item is not counted and never runs out, and a count that reaches zero is stored as sold out, which removes the item from the guest menu.
+
+### Table times and receipts
+
+**Table List** shows an open time on each occupied table and a close time on each free table. A table opens when a guest places the first order, and it closes when its bill is paid. An open time on a free table is never left over from an earlier visit.
+
+Every bill in **Unpaid Bills** has a **Receipt** button. The receipt shows the cafe name, branch, address and phone number from the database, the table, the open, bill, payment and close times, each item with its chosen options, the charges and the payment. It has three options:
+
+- **Print** opens the browser print window, which can also save the receipt as a PDF.
+- **Download PDF** saves a PDF file of the receipt.
+- **Download Excel** saves a CSV file that Excel opens, with the amounts as numbers so they can be added up.
+
+The branch phone number is stored in the `phone` column of the `branch` table. It is optional, and a branch without one shows no phone line.
 
 ### Present on several devices
 

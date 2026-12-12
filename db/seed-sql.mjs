@@ -31,10 +31,10 @@ out.push(`insert into tenant (id,name,slug) values
  (${q(rezeki)},'Rezeki Nasi Campur','rezeki');`);
 
 const kualiShah = uid(), kualiPuncak = uid(), rezekiOnly = uid();
-out.push(`insert into branch (id,tenant_id,name,address) values
- (${q(kualiShah)},${q(kuali)},'Shah Alam','Section 13, Shah Alam'),
- (${q(kualiPuncak)},${q(kuali)},'Puncak Perdana','Puncak Perdana, Shah Alam'),
- (${q(rezekiOnly)},${q(rezeki)},'Klang','Jalan Meru, Klang');`);
+out.push(`insert into branch (id,tenant_id,name,address,phone) values
+ (${q(kualiShah)},${q(kuali)},'Shah Alam','Section 13, Shah Alam','03-3123 4567'),
+ (${q(kualiPuncak)},${q(kuali)},'Puncak Perdana','Puncak Perdana, Shah Alam','03-3366 8899'),
+ (${q(rezekiOnly)},${q(rezeki)},'Klang','Jalan Meru, Klang','03-3344 5566');`);
 
 /* users */
 const users = [

@@ -503,6 +503,7 @@ app.get("/api/staff/tables", requireUser, wrap(async (req, res) => {
   const { rows } = await db.query(
     `select t.id, t.label,
             s.id as session_id, s.status as session_status, s.bill_requested_at,
+            s.opened_at as session_opened_at, s.closed_at as session_closed_at,
             coalesce(sum(o.subtotal_sen) filter (where o.status <> 'cancelled'), 0) as open_sen,
             count(o.id) filter (where o.status <> 'cancelled') as order_count,
             b.id as bill_id, b.status as bill_status, b.total_sen as bill_total_sen
@@ -511,13 +512,72 @@ app.get("/api/staff/tables", requireUser, wrap(async (req, res) => {
        left join orders o on o.session_id=s.id
        left join bill b on b.session_id=s.id and b.status='open'
       where t.branch_id=$1 and t.is_active
-      group by t.id, t.label, s.id, s.status, s.bill_requested_at, b.id, b.status, b.total_sen
+      group by t.id, t.label, s.id, s.status, s.bill_requested_at, s.opened_at, s.closed_at, b.id, b.status, b.total_sen
       order by t.label`, [branchId]);
+  // The most recent closed session for each table gives the last close time.
+  // A few old demo sessions have no close time, so the newest visit is chosen
+  // by its open time, which every session has.
+  const { rows: lastClosed } = await db.query(
+    `select distinct on (s.table_id) s.table_id, s.closed_at
+       from table_session s join dining_table t on t.id=s.table_id
+      where t.branch_id=$1 and s.status='closed'
+      order by s.table_id, s.opened_at desc`, [branchId]);
+  const closedByTable = new Map(lastClosed.map((c) => [c.table_id, c]));
   res.json(rows.map((r) => ({
     id: r.id, label: r.label, sessionId: r.session_id, sessionOpen: r.session_status === "open",
     billRequested: Boolean(r.bill_requested_at), openSen: Number(r.open_sen),
     orderCount: Number(r.order_count), bill: r.bill_id ? { id: r.bill_id, status: r.bill_status, totalSen: r.bill_total_sen } : null,
+    // An occupied table shows when this visit started. A free table shows when
+    // its last visit ended, so the open time is not a leftover from that visit.
+    openedAt: r.session_status === "open" ? r.session_opened_at : null,
+    closedAt: r.session_status === "open" ? null : (closedByTable.get(r.id)?.closed_at || null),
   })));
+}));
+
+// A full receipt for one bill: the cafe and branch, the table, the times, every
+// item and its chosen options, the charges and the payment.
+app.get("/api/staff/bills/:id/receipt", requireUser, wrap(async (req, res) => {
+  const { rows } = await db.query(
+    `select b.id, b.bill_number, b.status, b.subtotal_sen, b.service_charge_sen, b.tax_sen,
+            b.rounding_sen, b.total_sen, b.requested_at, b.settled_at, b.branch_id,
+            te.name as cafe_name, br.name as branch_name, br.address, br.phone,
+            t.label as table_label, s.opened_at, s.closed_at,
+            p.method, p.amount_sen as paid_sen, p.tendered_sen, p.change_sen, p.created_at as paid_at
+       from bill b
+       join table_session s on s.id=b.session_id
+       join dining_table t on t.id=s.table_id
+       join branch br on br.id=b.branch_id
+       join tenant te on te.id=br.tenant_id
+       left join payment p on p.bill_id=b.id
+      where b.id=$1`, [req.params.id]);
+  const r = rows[0];
+  if (!r) fail(404, "bill not found");
+  requireBranch(req.scope, r.branch_id);
+  const { rows: items } = await db.query(
+    `select oi.product_name, oi.quantity, oi.unit_price_sen, o.order_number, o.created_at as ordered_at,
+            coalesce(json_agg(json_build_object('group', m.group_name, 'option', m.option_name)
+                             order by m.group_name, m.option_name) filter (where m.id is not null), '[]') as options
+       from bill_order bo
+       join orders o on o.id=bo.order_id
+       join order_item oi on oi.order_id=o.id
+       left join order_item_modifier m on m.item_id=oi.id
+      where bo.bill_id=$1
+      group by oi.id, o.order_number, o.created_at
+      order by o.created_at, oi.product_name`, [req.params.id]);
+  res.set('Cache-Control', 'no-store').json({
+    id: r.id, billNumber: r.bill_number, status: r.status,
+    cafe: { name: r.cafe_name, branch: r.branch_name, address: r.address, phone: r.phone },
+    table: r.table_label,
+    openedAt: r.opened_at, requestedAt: r.requested_at, settledAt: r.settled_at, closedAt: r.closed_at,
+    subtotalSen: r.subtotal_sen, serviceChargeSen: r.service_charge_sen, taxSen: r.tax_sen,
+    roundingSen: r.rounding_sen, totalSen: r.total_sen,
+    payment: r.method ? { method: r.method, paidSen: r.paid_sen, tenderedSen: r.tendered_sen, changeSen: r.change_sen, paidAt: r.paid_at } : null,
+    items: items.map((i) => ({
+      name: i.product_name, qty: Number(i.quantity), unitPriceSen: i.unit_price_sen,
+      lineSen: i.quantity * i.unit_price_sen, orderNumber: i.order_number, orderedAt: i.ordered_at,
+      options: i.options,
+    })),
+  });
 }));
 
 // generate the bill for a whole table session, using the tenant's approved charges
@@ -594,13 +654,15 @@ app.get("/api/staff/bills", requireUser, wrap(async (req, res) => {
   const branchId = requireBranch(req.scope, req.query.branch);
   const { rows } = await db.query(
     `select b.id, b.bill_number, b.status, b.subtotal_sen, b.service_charge_sen, b.tax_sen,
-            b.rounding_sen, b.total_sen, b.requested_at, b.settled_at, t.label as table_label
+            b.rounding_sen, b.total_sen, b.requested_at, b.settled_at, t.label as table_label,
+            s.opened_at as table_opened_at
        from bill b join table_session s on s.id=b.session_id join dining_table t on t.id=s.table_id
       where b.branch_id=$1 order by b.requested_at desc limit 50`, [branchId]);
   res.json(rows.map((r) => ({
     id: r.id, billNumber: r.bill_number, status: r.status, table: r.table_label,
     subtotalSen: r.subtotal_sen, serviceChargeSen: r.service_charge_sen, taxSen: r.tax_sen,
     roundingSen: r.rounding_sen, totalSen: r.total_sen, requestedAt: r.requested_at, settledAt: r.settled_at,
+    tableOpenedAt: r.table_opened_at,
   })));
 }));
 

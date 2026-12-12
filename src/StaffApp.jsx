@@ -5,6 +5,7 @@ import { api, fmt } from './lib.js';
 import { BillLines, Empty, Message, Modal, Stat, SurfaceTitle, Tabs } from './ui.jsx';
 import CatalogEditor from './CatalogEditor.jsx';
 import { SkeletonPanel, SkeletonStats } from './Skeleton.jsx';
+import { Receipt, shortTime } from './Receipt.jsx';
 
 const TABS = [
   { key: 'live', label: 'Live Orders' },
@@ -142,6 +143,7 @@ function TableList({ session, branch }) {
     [branch, session.token]
   );
   const [bill, setBill] = useState(null);
+  const [receiptFor, setReceiptFor] = useState(null);
   const [actionError, setActionError] = useState('');
 
   const generate = async (table) => {
@@ -169,6 +171,15 @@ function TableList({ session, branch }) {
                 </span>
                 <p>{table.orderCount} orders · {fmt(table.openSen)}</p>
                 {table.bill ? <small>Bill: {table.bill.status} · {fmt(table.bill.totalSen)}</small> : null}
+                {table.bill ? (
+                  <button className="btn ghost sm" type="button" onClick={() => setReceiptFor(table.bill.id)}>Receipt</button>
+                ) : null}
+                {/* Open and close times come from the table session, so a table
+                    shows when guests sat down and when it last became free. */}
+                <div className="floor-times">
+                  {table.openedAt ? <span>Opened {shortTime(table.openedAt)}</span> : null}
+                  {table.closedAt ? <span>Closed {shortTime(table.closedAt)}</span> : null}
+                </div>
                 {table.sessionOpen && table.orderCount > 0 && !table.bill ? (
                   <button className="btn sm" type="button" onClick={() => generate(table)}>Generate bill</button>
                 ) : null}
@@ -179,10 +190,16 @@ function TableList({ session, branch }) {
       </div>
       {bill ? (
         <Modal title={bill.billNumber || 'Bill'} onClose={() => setBill(null)}
-          footer={<button className="btn" type="button" onClick={() => setBill(null)}>Close</button>}>
+          footer={
+            <>
+              <button className="btn ghost" type="button" onClick={() => setBill(null)}>Close</button>
+              <button className="btn" type="button" onClick={() => { setReceiptFor(bill.id); setBill(null); }}>Receipt</button>
+            </>
+          }>
           <BillLines bill={bill} />
         </Modal>
       ) : null}
+      {receiptFor ? <Receipt token={session.token} billId={receiptFor} onClose={() => setReceiptFor(null)} /> : null}
     </>
   );
 }
@@ -196,6 +213,29 @@ function TableCards({ session, branch, branches }) {
   const [busy, setBusy] = useState(true);
 
   const branchName = branches.find((b) => b.id === branch)?.name || 'This branch';
+
+  // Print one card. A small style rule is written for the chosen card, because
+  // plain CSS cannot know which card was chosen. The rule is removed after.
+  const printOne = (id) => {
+    const style = document.createElement('style');
+    // Keep the page path down to the sheet, then show only the chosen card.
+    style.textContent = `
+      @media print {
+        body > * { display: none !important; }
+        body > .pos-app, .pos-app > .pos-main, .pos-main > #app, #app > *, .qr-layout, .qr-layout > .card, #qr-sheet { display: block !important; padding: 0 !important; border: 0 !important; box-shadow: none !important; }
+        .qr-sheet > * { display: none !important; }
+        .qr-sheet > .qr-card[data-card="${id}"] { display: block !important; }
+      }`;
+    document.head.appendChild(style);
+    const done = () => {
+      style.remove();
+      window.removeEventListener('afterprint', done);
+    };
+    window.addEventListener('afterprint', done);
+    window.print();
+    // Some browsers do not fire afterprint, so the rule is also removed later.
+    setTimeout(done, 60000);
+  };
 
   const load = useCallback(async () => {
     setBusy(true);
@@ -250,9 +290,11 @@ function TableCards({ session, branch, branches }) {
             {busy && !tables.length ? <SkeletonPanel tiles={6} title={false} /> : tables.length ? tables.map((table) => {
               const code = codes[table.id];
               return (
-                <article className="qr-card" key={table.id}>
-                  <div className="qr-cafe">{branchName}</div>
+                <article className="qr-card" key={table.id} data-card={table.id}>
+                  <div className="qr-cafe">{code?.cafeName || branchName}</div>
+                  <div className="qr-branch">{code?.branchName || branchName}</div>
                   <div className="qr-table">Table {table.label}</div>
+                  <button className="btn ghost sm qr-print-one no-print" type="button" onClick={() => printOne(table.id)}>Print this card</button>
                   {code?.svg && !code.error ? (
                     <>
                       <div className="qr-code" dangerouslySetInnerHTML={{ __html: code.svg }} />
@@ -299,6 +341,7 @@ function UnpaidBills({ session, branch }) {
     [branch, session.token]
   );
   const [paying, setPaying] = useState(null);
+  const [receiptFor, setReceiptFor] = useState(null);
   const open = (data || []).filter((bill) => bill.status === 'open');
   const paid = (data || []).filter((bill) => bill.status === 'settled');
 
@@ -308,6 +351,7 @@ function UnpaidBills({ session, branch }) {
         <tr>
           <th>Bill</th><th>Table</th><th className="num">Total</th><th>Status</th>
           {withPay ? <th /> : <th>Settled</th>}
+          <th className="no-print">Receipt</th>
         </tr>
       </thead>
       <tbody>
@@ -320,6 +364,7 @@ function UnpaidBills({ session, branch }) {
             {withPay
               ? <td><button className="btn sm" type="button" onClick={() => setPaying(bill)}>Take payment</button></td>
               : <td className="muted small">{new Date(bill.settledAt).toLocaleTimeString()}</td>}
+            <td className="no-print"><button className="btn ghost sm" type="button" onClick={() => setReceiptFor(bill.id)}>Receipt</button></td>
           </tr>
         ))}
       </tbody>
@@ -347,6 +392,7 @@ function UnpaidBills({ session, branch }) {
           onPaid={async () => { setPaying(null); await refresh(); }}
         />
       ) : null}
+      {receiptFor ? <Receipt token={session.token} billId={receiptFor} onClose={() => setReceiptFor(null)} /> : null}
     </>
   );
 }

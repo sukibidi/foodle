@@ -46,7 +46,9 @@ export function mountStaffTools(app, { db, wrap, fail, requireUser, requireBranc
   // operator is using, so QR codes printed on the LAN demo still work.
   app.get('/api/staff/tables/:id/qr', requireUser, wrap(async (req, res) => {
     const { rows } = await db.query(
-      'select t.id, t.label, t.qr_token, t.branch_id, t.is_active from dining_table t where t.id=$1',
+      `select t.id, t.label, t.qr_token, t.branch_id, t.is_active, te.name as cafe_name, br.name as branch_name
+         from dining_table t join branch br on br.id=t.branch_id join tenant te on te.id=br.tenant_id
+        where t.id=$1`,
       [req.params.id]
     );
     const table = rows[0];
@@ -56,7 +58,7 @@ export function mountStaffTools(app, { db, wrap, fail, requireUser, requireBranc
     const origin = `${req.protocol}://${req.get('host')}`;
     const url = `${origin}/order?table=${encodeURIComponent(table.qr_token)}`;
     const svg = await QRCode.toString(url, QR_OPTIONS);
-    res.set('Cache-Control', 'no-store').json({ id: table.id, label: table.label, url, svg });
+    res.set('Cache-Control', 'no-store').json({ id: table.id, label: table.label, url, svg, cafeName: table.cafe_name, branchName: table.branch_name });
   }));
 
   /* ----------------------------------------------------------------- stock */

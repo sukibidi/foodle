@@ -6,10 +6,10 @@ truncate table demo_migration, audit_event, stock_movement, cash_movement, payme
 insert into tenant (id,name,slug) values
  ('00000000-0000-4000-8000-000000000001','Kuali Kopitiam','kuali'),
  ('00000000-0000-4000-8000-000000000002','Rezeki Nasi Campur','rezeki');
-insert into branch (id,tenant_id,name,address) values
- ('00000000-0000-4000-8000-000000000003','00000000-0000-4000-8000-000000000001','Shah Alam','Section 13, Shah Alam'),
- ('00000000-0000-4000-8000-000000000004','00000000-0000-4000-8000-000000000001','Puncak Perdana','Puncak Perdana, Shah Alam'),
- ('00000000-0000-4000-8000-000000000005','00000000-0000-4000-8000-000000000002','Klang','Jalan Meru, Klang');
+insert into branch (id,tenant_id,name,address,phone) values
+ ('00000000-0000-4000-8000-000000000003','00000000-0000-4000-8000-000000000001','Shah Alam','Section 13, Shah Alam','03-3123 4567'),
+ ('00000000-0000-4000-8000-000000000004','00000000-0000-4000-8000-000000000001','Puncak Perdana','Puncak Perdana, Shah Alam','03-3366 8899'),
+ ('00000000-0000-4000-8000-000000000005','00000000-0000-4000-8000-000000000002','Klang','Jalan Meru, Klang','03-3344 5566');
 insert into app_user (id,tenant_id,email,password_hash,display_name,role) values
  ('00000000-0000-4000-8000-000000000006','00000000-0000-4000-8000-000000000001','admin@foodle.test','3de4fe8d672bf2f6816dd6107a3cf594:0751315b121471ad0e9122088dd4d96f5cc67fcd6436adf8b86313a09ee19c87','Nur Aisyah','admin'),
  ('00000000-0000-4000-8000-000000000007','00000000-0000-4000-8000-000000000001','staff@foodle.test','3de4fe8d672bf2f6816dd6107a3cf594:0751315b121471ad0e9122088dd4d96f5cc67fcd6436adf8b86313a09ee19c87','Hakim Roslan','staff'),

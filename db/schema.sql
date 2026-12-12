@@ -89,6 +89,9 @@ create table if not exists product (
 
 alter table product add column if not exists image_key text;
 alter table product add column if not exists archived_at timestamptz;
+
+-- shown on table cards and receipts. Optional, because older rows have none.
+alter table branch add column if not exists phone text;
 create table if not exists demo_migration (name text primary key);
 
 -- modifier groups: min_select / max_select enforce required choices
