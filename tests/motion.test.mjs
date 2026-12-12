@@ -120,12 +120,15 @@ test('the phone menu is a drawer that closes from outside, and wide menu links a
     if (width > 760) {
       assert.equal(await p.locator('.pos-nav-dim').count(), 0, 'no dim layer on a wide screen');
       assert.ok((await p.locator('.pos-nav-item').evaluateAll(els => els.map(e => e.getBoundingClientRect().height))).every(h => h >= 44), `menu links are 44px at ${width}px`);
+      assert.ok(await p.locator('.pos-nav .pos-brand').evaluate(el => el.getBoundingClientRect().height >= 44), `the wordmark is 44px at ${width}px`);
       continue;
     }
     await toggle.click(); await p.waitForTimeout(400);
-    const drawer = await p.evaluate(() => { const n = document.querySelector('.pos-nav'), d = document.querySelector('.pos-nav-dim'); const r = n.getBoundingClientRect(); return { right: Math.round(r.right), vw: innerWidth, dim: !!d, dimAbovePage: d ? Number(getComputedStyle(d).zIndex) > 1 : false, links: [...document.querySelectorAll('.pos-nav-item')].every(e => e.getBoundingClientRect().height >= 44), signOut: document.querySelector('.pos-signout').getBoundingClientRect().height }; });
+    const drawer = await p.evaluate(() => { const n = document.querySelector('.pos-nav'), d = document.querySelector('.pos-nav-dim'); const r = n.getBoundingClientRect(); return { right: Math.round(r.right), vw: innerWidth, dim: !!d, dimAbovePage: d ? Number(getComputedStyle(d).zIndex) > 1 : false, dimBlur: d ? getComputedStyle(d).backdropFilter : '', brand: document.querySelector('.pos-nav .pos-brand').getBoundingClientRect().height, links: [...document.querySelectorAll('.pos-nav-item')].every(e => e.getBoundingClientRect().height >= 44), signOut: document.querySelector('.pos-signout').getBoundingClientRect().height }; });
     assert.ok(drawer.right < drawer.vw - 30, 'the drawer leaves part of the page visible');
     assert.ok(drawer.dim && drawer.dimAbovePage, 'the page behind the drawer is dimmed');
+    assert.match(drawer.dimBlur, /blur\(\d+px\)/, 'the page behind the drawer is blurred');
+    assert.ok(drawer.brand >= 44, 'the Foodle wordmark is a finger-sized link');
     assert.ok(drawer.links && drawer.signOut >= 44, 'menu links and Sign out are finger sized');
     await p.mouse.click(width - 12, 400); await p.waitForTimeout(300);
     assert.equal(await p.locator('.pos-nav-dim').count(), 0, 'tapping the dim layer closes the drawer');

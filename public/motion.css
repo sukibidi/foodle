@@ -130,6 +130,8 @@
 .work .pos-nav .btn.sm,
 .pos-nav .btn { min-height: 44px; }
 .pos-nav-item { min-height: 44px; }
+/* The Foodle wordmark in the menu is a link too, so it gets the same size. */
+.pos-nav .pos-brand { min-height: 44px; padding-block: 8px; box-sizing: border-box; }
 @media (max-width: 760px) {
   .view-toggle button,
   .period-tick { min-height: 44px; min-width: 44px; }
@@ -144,12 +146,15 @@
     animation: fd-drawer 240ms var(--pos-ease) both;
     border-right: 1px solid var(--pos-line);
   }
-  /* The dim layer is a real element rendered by SideNav above the page. */
+  /* The dim layer is a real element rendered by SideNav above the page. It
+     darkens the page and softens it, so the drawer is the thing to look at. */
   .pos-nav-dim {
     position: fixed;
     inset: 0;
     z-index: 59;
-    background: rgba(15, 20, 32, .45);
+    background: rgba(8, 10, 18, .62);
+    backdrop-filter: blur(4px);
+    -webkit-backdrop-filter: blur(4px);
     border: 0;
     padding: 0;
     cursor: pointer;
