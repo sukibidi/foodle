@@ -23,7 +23,7 @@
   --pos-line-strong: #cfd6e2;
 
   /* accent, warm red kept from the brand */
-  --pos-accent: #b8432f;
+  --pos-accent: #a53a28;
   --pos-accent-ink: #8f2f20;
   --pos-accent-soft: #fdf0ed;
   --pos-accent-line: #f3cec5;
@@ -736,12 +736,15 @@ label.opt:hover, .opt:hover { background: var(--pos-surface-2); }
   border-color: transparent;
   color: var(--pos-ink);
 }
+/* Both buttons in this panel are the brand red with white text. The old rule
+   painted only the background red and left the text dark, which was hard to
+   read. On hover they turn a darker red and keep the white text. */
 .customer-welcome .btn {
-  background: #fff;
-  border-color: #fff;
-  color: var(--pos-ink);
+  background: var(--pos-accent);
+  border-color: var(--pos-accent);
+  color: #fff;
 }
-.customer-welcome .btn:hover { background: #f3f4f7; border-color: #f3f4f7; }
+.customer-welcome .btn:hover { background: var(--pos-accent-ink); border-color: var(--pos-accent-ink); color: #fff; }
 .work .customer-welcome .btn#demo-table,
 #demo-table {
   background: var(--pos-accent);
